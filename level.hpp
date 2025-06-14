@@ -81,8 +81,7 @@ public:
     ~Level() {
         reset();
     }
-    void computeOctant(coordTuple origin, const std::function<bool(coordTuple)> &is_blocking,
-    const std::function<void(coordTuple)> &mark_visible, int octant);
+
 // Calculate fov for given origin
     void computeFov(coordTuple origin, const std::function<bool(coordTuple)> &is_blocking = isBlocking,
                     const std::function<void(coordTuple)> &mark_visible = setVisible);

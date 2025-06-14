@@ -141,19 +141,19 @@ public:
     }
 };
 
-void Level::computeOctant(coordTuple origin, const std::function<bool(coordTuple)> &is_blocking,
+void computeOctant(coordTuple origin, const std::function<bool(coordTuple)> &is_blocking,
                           const std::function<void(coordTuple)> &mark_visible, int octant) {
 ShadowLine line;
 bool fullshadow = false;
-
+auto level = Level::getInstance();
 for(int row = 1 ;;row++)
 {
     auto pos = origin + transformOctant(row,0,octant);
-    if(outOfBounds(pos)) break;
+    if(level->outOfBounds(pos)) break;
     for(int col = 0; col <= row; col++)
     {
         pos = origin + transformOctant(row,col,octant);
-        if(outOfBounds(pos)) break;
+        if(level->outOfBounds(pos)) break;
         if(!fullshadow)
         {
             Shadow projection = projectTile(row,col);
@@ -178,9 +178,21 @@ void Level::computeFov(coordTuple origin, const std::function<bool(coordTuple)> 
         tiles[i].make_nonvisible();
     }
     mark_visible(origin);
-
-    for (int i = 0; i < 8; i++) {
-        computeOctant(origin, is_blocking, mark_visible, i);
+std::vector<std::thread> t;
+    for (int i = 0; i < 8; i+=2) {
+        t.emplace_back(computeOctant,origin, std::ref(is_blocking), std::ref(mark_visible), i);
+    }
+    for(auto &th : t)
+    {
+        th.join();
+    }
+    t.clear();
+    for (int i = 1; i < 8; i+=2) {
+        t.emplace_back(computeOctant,origin, std::ref(is_blocking), std::ref(mark_visible), i);
+    }
+    for(auto &th : t)
+    {
+        th.join();
     }
 }
 

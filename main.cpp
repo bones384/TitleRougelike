@@ -159,7 +159,7 @@ int main() {
         backup = path;
         while(!path.empty())
         {
-            // std::cout<<path.back().x<<","<<path.back().y<<'\n';
+             std::cout<<path.back().x<<","<<path.back().y<<'\n';
             Level::getInstance()->at({1, 1})->what = '*';
 
             if(path.back()!=player->player_pos) Level::getInstance()->at({path.back()})->what='*';
@@ -180,7 +180,7 @@ int main() {
 
 
 
-        Level::getInstance()->computeFov(player->player_pos, [] (coordTuple a) {return 0;});
+        Level::getInstance()->computeFov(player->player_pos);//, [] (coordTuple a) {return 0;});
     }
 
     Level::getInstance()->reset();

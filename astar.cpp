@@ -1,13 +1,16 @@
 //
 // Created by mkowa on 09.06.2025.
 //
+#include <cfloat>
+#include <algorithm>
 #include "astar.hpp"
 
-std::vector<Node> getNeighbours(Node &node) {
-    auto pos = node.pos;
+
+
+std::vector<coordTuple> getNeighbours(coordTuple &pos) {
     auto level = Level::getInstance();
 
-    std::vector<Node> neighbours;
+    std::vector<coordTuple> neighbours;
 
     if(!level->outOfBounds(pos + coordTuple{-1,-1})) neighbours.emplace_back(pos + coordTuple{-1,-1});
     if(!level->outOfBounds(pos + coordTuple{0,-1})) neighbours.emplace_back(pos + coordTuple{0,-1});
@@ -22,113 +25,157 @@ std::vector<Node> getNeighbours(Node &node) {
 
     return neighbours;
 }
+template <typename T>
+class safeVector {
+private:
+    std::mutex data_lock;
+    std::vector<T> *data;
+public:
+    template<class... Args>
+    void emplace_back(Args &&... args)
+    {
+        std::scoped_lock lock(data_lock);
+        data->emplace_back(args...);
+    }
+    void erase(std::vector<T>::iterator position)
+    {
+        std::scoped_lock lock(data_lock);
+        data->erase(position);
+    }
+    bool empty()
+    {
+        return data->empty();
+    }
+    safeVector(std::vector<T> &dat)
+    {
+        data=&dat;
+    }
+};
 
-route astar_pathfind(coordTuple src, coordTuple dest, std::function<int(coordTuple &, coordTuple &)> calculateDistance) {
+route astar_pathfind(coordTuple src, coordTuple dest, std::function<double(coordTuple &, coordTuple &)> calculateDistance) {
 
     route final_path;
-
-    if (src == dest) {
-        final_path.push_back(src);
-        return final_path;
-    }
-
-    auto level = Level::getInstance();
-
-    auto width = level->width;
-    auto height = level->height;
-
-    auto cmp = [](const Node &a, const Node &b)
-    {
-        return a.Fcost<b.Fcost;
-    };
-
-    std::set<Node, decltype(cmp)> open;
-    // std::set<Node, decltype(cmp)> closed;
-    std::unordered_map<coordTuple,Node,coordHash> closed;
-
 
     std::function<bool(coordTuple&)> isBlocking = [] (coordTuple where) {
         return Level::getInstance()->at(where)->blocks_walking;
     };
 
-    std::function<int(Node&)> calculateHCost = [&dest, &calculateDistance] (Node& node) {
-        return calculateDistance(node.pos,dest);
-    };
-
-
-
-    auto startnode = Node(src);
-    // gScore[startnode.pos] = 0;
-    startnode.Gcost=0;
-    startnode.camefrom = src;
-    startnode.Fcost=calculateDistance(dest,startnode.pos) + startnode.Gcost;
-    open.insert(startnode);
-    Node current;
-    while(!open.empty())
-    {
-        current = *open.begin();
-        open.erase(current);
-        closed[current.pos] = current;
-        if(current == dest) break;
-        auto neighbours = getNeighbours(current);
-        for(auto &neighbour : neighbours)
-        {
-
-            if(isBlocking(neighbour.pos) or closed.contains(neighbour.pos))
-            {
-                continue;
-            }
-
-            std::function<void(Node&)> updateNode = [&dest, &calculateDistance, &current] (Node& node) {
-                node.Gcost = current.Gcost + calculateDistance(current.pos,node.pos);
-                node.Fcost = node.Gcost + calculateDistance(dest,node.pos);
-                node.camefrom=current.pos;
-            };
-
-            if(!open.contains(neighbour) ) // or new path is shoret...
-            {
-                updateNode(neighbour);
-                // add neighbour to open if not in it alrady
-                open.insert(neighbour);
-            }
-            else
-            {
-                auto new_path_gcost = calculateDistance(current.pos,neighbour.pos) + current.Gcost;
-                auto contained = open.extract(neighbour).value();
-                if(new_path_gcost<contained.Gcost)
-                {
-                    open.erase(contained);
-                    updateNode(neighbour);
-                    open.insert(neighbour);
-                }
-
-
-            }
-
-
-        }
-
-    }
-    if(current!=dest)
-    {
-        // No path!
+    if (src == dest || isBlocking(dest)) {
         return final_path;
     }
-    // path!
-    do {
-        final_path.push_back(current.pos);
-        current = closed[current.camefrom];
-    } while (current!=src);
-    return final_path;
+
+    auto level = Level::getInstance();
+
+    Node* allMap;
+    auto levelwidth = level->width;
+    auto levelheight = level->height;
+    allMap = new Node[levelwidth*level->height];
+
+    for(int y = 1; y< levelheight-1; y++) {
+        for (int x = 1; x < levelwidth - 1; x++) {
+            //allMap[y*levelwidth+x].camefrom = {-1,-1};
+            allMap[y*levelwidth+x].pos = {x,y};
+            allMap[y*levelwidth+x].closed=false;
+        }
+    }
+
+
+
+    std::function<route()> makePath = [&allMap,&dest, &levelwidth] () {
+        route final_route;
+        coordTuple pos = dest;
+        while(!(allMap[pos.y*levelwidth+pos.x].camefrom==pos))
+        {
+            final_route.push_back(pos);
+            pos = allMap[pos.y*levelwidth+pos.x].camefrom;
+        }
+        return final_route;
+
+    };
+
+    //Initialize our starting list
+    int x = src.x;
+    int y = src.y;
+    allMap[y*levelwidth+x].fCost = 0.0;
+    allMap[y*levelwidth+x].gCost = 0.0;
+    allMap[y*levelwidth+x].hCost = 0.0;
+    allMap[y*levelwidth+x].camefrom = {x,y};
+
+    std::vector<Node> openList;
+    safeVector<Node> openList_for_threads(openList);
+    openList.emplace_back(allMap[y*levelwidth+x]);
+    bool destinationFound = false;
+
+    while (!openList.empty())
+    {
+        auto nodeit = std::ranges::min_element(openList, std::ranges::less{}, &Node::fCost);
+        auto node = *nodeit;
+        openList.erase(nodeit);
+        auto nodeindex = node.pos.y*levelwidth+node.pos.x;
+        allMap[nodeindex].closed=true;
+
+        std::vector<std::thread> threads;
+
+        for(auto &n : getNeighbours(node.pos))
+        {
+            auto neighbourfunc = [&levelwidth,&levelheight,&isBlocking,&dest,&allMap,&node,&calculateDistance,&openList_for_threads, &destinationFound] (sf::Vector2i n) {
+                auto neighbourindex = n.y*levelwidth+n.x;
+                double gNew, hNew, fNew;
+                if(!isBlocking(n)) {
+                    if (n == dest) {
+                        allMap[neighbourindex].camefrom = node.pos;
+                        destinationFound = true;
+                    } else if (!allMap[neighbourindex].closed) {
+                        gNew = node.gCost.value() + 1.0;
+                        hNew = calculateDistance(n, dest);
+                        fNew = gNew + hNew;
+                        if(!allMap[neighbourindex].fCost.has_value() || allMap[neighbourindex].fCost>fNew)
+                        {
+                            allMap[neighbourindex].fCost = fNew;
+                            allMap[neighbourindex].gCost = gNew;
+                            allMap[neighbourindex].hCost = hNew;
+                            allMap[neighbourindex].camefrom =node.pos;
+                            openList_for_threads.emplace_back(allMap[neighbourindex]);
+                        }
+                    }
+                }
+            };
+            threads.emplace_back(neighbourfunc,n);
+        }
+        for(auto &t : threads)
+        {
+            t.join();
+        }
+        if(destinationFound)  return makePath();
+        threads.clear();
+    }
+
+        return final_path;
+
+
 }
+
 
 int euclideanDistance(coordTuple &from, coordTuple &to) {
     return (from.x-to.x)*(from.x-to.x)+(from.y-to.y)*(from.y-to.y);
 }
+double realeuclideanDistance(coordTuple &from, coordTuple &to) {
+    return sqrt((from.x-to.x)*(from.x-to.x)+(from.y-to.y)*(from.y-to.y));
+}
+
 int taxicabDistance(coordTuple &from, coordTuple &to) {
     return std::abs(from.x-to.x)+std::abs(from.y-to.y);
 
 }
+
+double chebyshevDistance(coordTuple &from, coordTuple &to) {
+    return std::max(abs(from.x - to.x), abs(from.y - to.y));
+}
+
+bool operator<(const Node &lhs, const Node &rhs) {//We need to overload "<" to put our struct into a set
+    return lhs.fCost < rhs.fCost;
+}
+
 bool Node::operator==(coordTuple &other) const {
     return pos==other;
 }
@@ -137,15 +184,32 @@ bool Node::operator==(Node &other) const {
     return pos==other.pos;
 }
 
-Node::Node(coordTuple tile) : pos(tile)
+//Node::Node(coordTuple tile) : pos(tile), camefrom(-1,-1)
+//{
+//
+//}
+
+Node::Node() : pos(-1,-1), camefrom(-1,-1)
 {
 
 }
 
-Node::Node() : pos(-1,-1)
-{
-
+Node::Node(const Node &other)  : camefrom(other.camefrom), pos(other.pos), gCost(other.gCost),fCost(other.fCost),hCost(other.hCost), closed(other.closed){
 }
+
+Node &Node::operator=(const Node &other) {
+    if (this != &other) {
+        camefrom = other.camefrom;
+        pos = other.pos;
+        gCost= other.gCost;
+        fCost=other.fCost;
+        hCost=other.hCost;
+        closed=other.closed;
+    }
+    return *this;
+}
+
+
 
 std::size_t coordHash::operator()(const coordTuple &v) const {
     return std::hash<int>()(v.x) ^ std::hash<int>()(v.y) << 1;

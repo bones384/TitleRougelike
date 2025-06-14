@@ -8,6 +8,7 @@
 #include <map>
 #include "level.hpp"
 #include <unordered_set>
+#include <optional>
 
 struct coordHash
 {
@@ -26,22 +27,31 @@ using route = std::deque<coordTuple>;
 
 struct Node
 {
+    std::mutex nodelock;
+
     coordTuple pos;
 
-    int Gcost = INT_MAX;
-    int Fcost = INT_MAX;
+    std::optional<double> gCost;
+    std::optional<double> hCost;
+    std::optional<double> fCost;
 
-    coordTuple camefrom = {-1,-1};
+    bool closed = false;
 
-    Node(coordTuple tile);
+    coordTuple camefrom;
+
+    //Node(coordTuple tile);
     Node();
+    Node(Node const &other);
     inline bool operator==(coordTuple &other) const;
     inline bool operator==(Node &other) const;
+    Node& operator=(const Node &other);
 
 };
-
-std::vector<Node> getNeighbours(Node &node);
+inline bool operator<(const Node& lhs, const Node& rhs);
+std::vector<coordTuple> getNeighbours(coordTuple &pos);
 
 int euclideanDistance(coordTuple &from, coordTuple &to);
+double realeuclideanDistance(coordTuple &from, coordTuple &to);
 int taxicabDistance(coordTuple &from, coordTuple &to);
-route astar_pathfind(coordTuple src, coordTuple dest, std::function<int(coordTuple&,coordTuple&)> calculateDistance = taxicabDistance);
+double chebyshevDistance(coordTuple &from, coordTuple &to);
+route astar_pathfind(coordTuple src, coordTuple dest, std::function<double(coordTuple&,coordTuple&)> calculateDistance = chebyshevDistance);
