@@ -6,6 +6,7 @@
 
 #include <functional>
 #include <memory>
+#include <typeindex>
 #include "sparse.hpp"
 #include "vector.hpp"
 #include "entity.hpp"
@@ -22,14 +23,12 @@ concept NonVoidArgs = sizeof...(Args) > 0;
 
 class ActorComponent;
 
-class DummyComponent1 {
+template<typename T>
+constexpr size_t type_hash() {
 
-};
+    return std::hash<std::string_view>{}(std::string_view(__PRETTY_FUNCTION__));
 
-class DummyComponent2 {
-
-};
-
+}
 template<typename ... TComponent>
 concept IsBasicType = ((
         not std::is_pointer_v<TComponent> &&
@@ -38,8 +37,11 @@ concept IsBasicType = ((
         not std::is_volatile_v<TComponent>) &&
         ...);
 
-
 class Registry {
+
+
+    using ComponentStorage = std::unordered_map<size_t , std::shared_ptr<void>>;
+    std::shared_ptr<ComponentStorage> componentStorage;
 
 
     using ComponentMatrix = std::tuple<
@@ -47,7 +49,7 @@ class Registry {
     >;
 
 
-    std::shared_ptr<ComponentMatrix> regs;
+   // std::shared_ptr<ComponentMatrix> regs;
     entity_id_type entity_count = 0;
 
 
@@ -72,7 +74,7 @@ public:
     template<typename TComponent>
     [[nodiscard]] std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> GetComponentDataArray();
 
-    [[nodiscard]] std::shared_ptr<ComponentMatrix> GetComponentMatrix();
+    //[[nodiscard]] std::shared_ptr<ComponentMatrix> GetComponentMatrix();
 
     [[nodiscard]] std::shared_ptr<Entity> AddEntity();
 
@@ -95,9 +97,10 @@ public:
     void Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args);
 Registry()
 {
-    regs = std::make_shared<ComponentMatrix>(
-            std::make_shared<sparse_vector<std::shared_ptr<ActorComponent>>>()
-    );
+   // regs = std::make_shared<ComponentMatrix>(
+        //    std::make_shared<sparse_vector<std::shared_ptr<ActorComponent>>>()
+    //);
+componentStorage = std::make_shared<ComponentStorage>();
 }
 
 };
@@ -105,7 +108,19 @@ Registry()
 
 template<typename TComponent>
 std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> Registry::GetComponentDataArray() {
-    return std::get<std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>>>(*regs);
+    //return std::get<std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>>>(*regs);
+    size_t typeID = type_hash<TComponent>();
+    auto it = componentStorage->find(typeID);
+
+    if (it == componentStorage->end()) {
+        // Create and store new component data array
+        auto data = std::make_shared<sparse_vector<std::shared_ptr<TComponent>>>();
+        (*componentStorage)[typeID] = data;
+        return data;
+    }
+
+    // Cast back to correct type
+    return std::static_pointer_cast<sparse_vector<std::shared_ptr<TComponent>>>(it->second);
 }
 
 template<typename TComponent, typename... ComponentArgs>
