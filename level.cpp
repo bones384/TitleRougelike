@@ -13,7 +13,7 @@ void Tile::make_visible() {
     visible = true;
     discovered = true;
     for (auto &x: entities_on_tile) {
-        auto ent = *x.first;
+        auto ent = *x;
         ent.discovered = true;
         ent.onDiscovered();
     }

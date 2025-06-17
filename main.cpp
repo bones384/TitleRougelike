@@ -17,7 +17,6 @@
 #include "coinflip.hpp"
 /*
  * TODO:
- * Fix drunk pathfinding
  * Get enemy ai and combat working
  * player stats, level progression
  * saving
@@ -29,96 +28,19 @@ constexpr int action_cost = 10;
 
 
 void doPlayerTurn() {
+
     static int i = 0;
     std::cout << "Turn " << i << "\n";
     std::cout << "Time for the players turn!\n";
-    return;
+
     auto player = Player::getInstance();
     Player::getInstance()->isPlayerTurn = true;
-    char in;
-    std::cin >> in;
-    switch (in) {
-        case 'w':
-            player->move({0, -1});
-            break;
-        case 'a':
-            player->move({-1, 0});
-            break;
-        case 's':
-            player->move({0, 1});
-            break;
-        case 'd':
-            player->move({1, 0});
-            break;
-        case 'x':
-            break;
-        default:
-            break;
-    }
-
-    std::cout << "Player's turn has finished! \n";
-    Player::getInstance()->isPlayerTurn = false;
 
 }
 
 int main() {
 
-    Registry reg; // create reg holding 2 component types
-    reg.AddSystem<ActorSystem>();
-    auto entity = reg.AddEntity();
-    Player::init(entity->id);
-    auto player = Player::getInstance();
 
-    reg.Add<ActorComponent>(player->player_id, 5, doPlayerTurn);
-    ActorSystem::getInstance()->wakeEntity(entity->id);
-
-    entity = reg.AddEntity();
-    //   reg.Add(entity, DisplayComponent(1, 2, 'D'));
-    //reg.Add(entity, ActorComponent(2, 3));
-    reg.Add<ActorComponent>(entity, 10);
-    int i = 0;
-    ActorSystem::getInstance()->wakeEntity(entity->id);
-    for(auto &x : reg.systems)
-    {
-        x->init();
-        x->update();
-    }
-    ActorSystem::getInstance()->update();
-    ActorSystem::getInstance()->update();
-    ActorSystem::getInstance()->update();
-    ActorSystem::getInstance()->update();
-    ActorSystem::getInstance()->update();
-
-
-/*
-    struct test {
-        int x;
-        int y;
-    };
-    sparse_vector<test> actors;
-    actors.push_back(0, {10, 1});
-    actors.push_back(1, {5, 7});
-    actors.push_back(2, {1, 5});
-    actors.push_back(4, {2, 5});
-    actors.push_back(5, {8, 5});
-    actors.push_back(7, {11, 5});
-    actors.push_back(6, {65, 5});
-
-
-
-    auto sortfunc = [] (test a, test b) {
-        return a.x>b.x;
-    };
-
-    actors.sort(sortfunc);
-
-    actors.insertSorted(3,{9,2},sortfunc);
-    for (auto &x: actors)
-    {
-        std::cout<<x.first.x<<","<<x.first.y<<'\n';
-    }*/
-
-/*
     Registry reg; // create reg holding 2 component types
     reg.AddSystem<ActorSystem>();
     //RNG::setSeed();
@@ -188,14 +110,41 @@ int main() {
         }
 
 
+        if(Player::getInstance()->isPlayerTurn) {
+            char inp;
+            std::cin >> in;
+            switch (in) {
+                case 'w':
+                    player->move({0, -1});
+                    break;
+                case 'a':
+                    player->move({-1, 0});
+                    break;
+                case 's':
+                    player->move({0, 1});
+                    break;
+                case 'd':
+                    player->move({1, 0});
+                    break;
+                case 'x':
+                    cont = false;
+                    break;
+                default:
+                    break;
+                player->isPlayerTurn=false;
+            }
 
+            std::cout << "Player's turn has finished! \n";
+        }
 
 
         Level::getInstance()->computeFov(player->player_pos);//, [] (coordTuple a) {return 0;});
+
+
+
     }
 
     Level::getInstance()->reset();
 
-    */
     return 0;
 }

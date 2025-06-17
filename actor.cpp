@@ -103,15 +103,13 @@ void ActorSystem::nextTurn() {
     std::cout<<"A new turn is happening!\n";
 temp.clear();
     for (auto &x: *reg->GetComponentDataArray<ActorComponent>()) {
-        std::cout<<"Checking component for entity "<<x.second<<"\n";
+        std::cout<<"Checking component for entity "<<x->id<<"\n";
 
-        auto &actor_c = x.first;
-
-        if (actor_c->awake) {
+        if (x->awake) {
             std::cout<<"Its awake, granting energy and inserting it into temp!\n";
 
-            actor_c->grantEnergy();
-            temp.insert(actor_c);
+            x->grantEnergy();
+            temp.insert(x);
         }
 
     }
