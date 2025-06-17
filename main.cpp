@@ -27,11 +27,12 @@
 constexpr int action_cost = 10;
 
 
-void doPlayerTurn(entity_id_type &id) {
+
+void doPlayerTurn() {
     static int i = 0;
     std::cout << "Turn " << i << "\n";
     std::cout << "Time for the players turn!\n";
-
+    return;
     auto player = Player::getInstance();
     Player::getInstance()->isPlayerTurn = true;
     char in;
@@ -54,7 +55,6 @@ void doPlayerTurn(entity_id_type &id) {
         default:
             break;
     }
-    ActorSystem::getInstance()->takeEnergy(id);
 
     std::cout << "Player's turn has finished! \n";
     Player::getInstance()->isPlayerTurn = false;
@@ -63,7 +63,62 @@ void doPlayerTurn(entity_id_type &id) {
 
 int main() {
 
+    Registry reg; // create reg holding 2 component types
+    reg.AddSystem<ActorSystem>();
+    auto entity = reg.AddEntity();
+    Player::init(entity->id);
+    auto player = Player::getInstance();
 
+    reg.Add<ActorComponent>(player->player_id, 5, doPlayerTurn);
+    ActorSystem::getInstance()->wakeEntity(entity->id);
+
+    entity = reg.AddEntity();
+    //   reg.Add(entity, DisplayComponent(1, 2, 'D'));
+    //reg.Add(entity, ActorComponent(2, 3));
+    reg.Add<ActorComponent>(entity, 10);
+    int i = 0;
+    ActorSystem::getInstance()->wakeEntity(entity->id);
+    for(auto &x : reg.systems)
+    {
+        x->init();
+        x->update();
+    }
+    ActorSystem::getInstance()->update();
+    ActorSystem::getInstance()->update();
+    ActorSystem::getInstance()->update();
+    ActorSystem::getInstance()->update();
+    ActorSystem::getInstance()->update();
+
+
+/*
+    struct test {
+        int x;
+        int y;
+    };
+    sparse_vector<test> actors;
+    actors.push_back(0, {10, 1});
+    actors.push_back(1, {5, 7});
+    actors.push_back(2, {1, 5});
+    actors.push_back(4, {2, 5});
+    actors.push_back(5, {8, 5});
+    actors.push_back(7, {11, 5});
+    actors.push_back(6, {65, 5});
+
+
+
+    auto sortfunc = [] (test a, test b) {
+        return a.x>b.x;
+    };
+
+    actors.sort(sortfunc);
+
+    actors.insertSorted(3,{9,2},sortfunc);
+    for (auto &x: actors)
+    {
+        std::cout<<x.first.x<<","<<x.first.y<<'\n';
+    }*/
+
+/*
     Registry reg; // create reg holding 2 component types
     reg.AddSystem<ActorSystem>();
     //RNG::setSeed();
@@ -87,55 +142,11 @@ int main() {
 
 
     player->player_pos = {1, 1};
-   /* for (int y = 0; y < Level::getInstance()->height; y++) {
-        for (int x = 0; x < Level::getInstance()->width; x++)
-            std::cout << Level::getInstance()->at({x, y})->position.x << ","
-                      << Level::getInstance()->at({x, y})->position.y << " ";
-        std::cout << '\n';
-    }*/
+
     auto temp = Level::getInstance()->at({1, 1});
     temp->what = '@';
     temp->blocks_light = false;
 
-
-
-   /* Level::getInstance()->at({5, 7})->what = '#';
-
-
-    Level::getInstance()->at({5, 7})->blocks_light = true;
-    Level::getInstance()->at({5, 7})->blocks_walking = true;
-
-    Level::getInstance()->at({5, 3})->what = '#';
-    Level::getInstance()->at({5, 3})->blocks_light = true;
-    Level::getInstance()->at({5, 3})->blocks_walking = true;
-
-
-    Level::getInstance()->at({5, 4})->blocks_walking = true;
-    Level::getInstance()->at({5, 4})->blocks_light = true;
-    Level::getInstance()->at({5, 4})->what = '#';
-
-    Level::getInstance()->at({5, 6})->blocks_light = true;
-    Level::getInstance()->at({5, 6})->blocks_walking = true;
-    Level::getInstance()->at({5, 6})->what = '#';
-
-
-    for (int i = 0; i < 10; i++) {
-        Level::getInstance()->at({i, 0})->blocks_light = true;
-        Level::getInstance()->at({i, 0})->blocks_walking = true;
-        Level::getInstance()->at({i, 0})->what = '#';
-
-        Level::getInstance()->at({i, 9})->blocks_light = true;
-        Level::getInstance()->at({i, 9})->blocks_walking = true;
-        Level::getInstance()->at({i, 9})->what = '#';
-
-        Level::getInstance()->at({0, i})->blocks_light = true;
-        Level::getInstance()->at({0, i})->blocks_walking = true;
-        Level::getInstance()->at({0, i})->what = '#';
-
-        Level::getInstance()->at({9, i})->blocks_light = true;
-        Level::getInstance()->at({9, i})->blocks_walking = true;
-        Level::getInstance()->at({9, i})->what = '#';
-    }*/
     Level::getInstance()->computeFov(player->player_pos, [] (coordTuple a) {return 0;});
     char in;
     bool cont = true;
@@ -185,6 +196,6 @@ int main() {
 
     Level::getInstance()->reset();
 
-
+    */
     return 0;
 }

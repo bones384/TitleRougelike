@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <vector>
 #include <iostream>
-
+#include <optional>
 //TODO: MAKE EXTERN?
 constexpr unsigned SPARSE_SET_MAX_ENT = std::numeric_limits<uint16_t>::max() - 1;
 
@@ -32,7 +32,7 @@ public:
         currentSize = 0;
     }
 
-    void push_back(const sparse_type &where,  value_type &&what) {
+    void push_back(const sparse_type &where, value_type &&what) {
 
         if (where > max_id) {
             throw std::runtime_error(
@@ -54,10 +54,11 @@ public:
         return (sparse[id] != 0);
     }
 
-    value_type *ifContainsGet(sparse_type id) {
-        if (id > max_id) return nullptr;
-        if (sparse[id] == 0) return nullptr;
-        return &dense[sparse[id-1]].first;
+    std::optional<value_type> ifContainsGet(sparse_type id) {
+        if (id > max_id)  return {};
+        if (sparse[id] == 0)  return {};
+        return {dense[sparse[id - 1]].first};
+
     }
 
     void remove(size_t id) {
@@ -116,6 +117,52 @@ public:
             throw std::runtime_error(
                     "Attempting to get value with id " + std::to_string(i) + " that is not in sparse vector!");;
         return dense[sparse[i] - 1].first;
+    }
+
+    void swap(sparse_type one, sparse_type other) {
+        auto one_pos = sparse[one] - 1;
+        auto other_pos = sparse[other] - 1;
+
+        std::swap(sparse[one], sparse[other]);
+        std::swap(dense[one_pos], dense[other_pos]);
+    }
+
+    void sortFirst(std::function<bool(value_type, value_type)> pred) {
+
+        for (int i = 1; i < currentSize; i++) {
+            if (pred(dense[i - 1].first, dense[i].first)) {
+                swap(dense[i - 1].second, dense[i].second);
+            } else break;
+        }
+    }
+    void sortIntoPlace(sparse_type &id, std::function<bool(const value_type&, const value_type&)> pred)
+    {
+
+    }
+    void insertSorted(const sparse_type &where, value_type &&what, std::function<bool(const value_type&, const value_type&)> pred) {
+        push_back(where, std::forward<value_type>
+                (what)); // what is at sparse[where]-1
+        for(int i = currentSize-2; i>=0; i--)
+        {
+            if(!pred(what,dense[i].first)) swap(where,dense[i].second);
+            else break;
+        }
+    }
+
+    void sort(std::function<bool(const value_type&, const value_type&)> pred) {
+        int lim = currentSize;
+        bool done = false;
+
+        while (!done) {
+            done = true;
+            for (int i = 1; i < lim; i++) {
+                if (pred(dense[i - 1].first, dense[i].first)) {
+                    swap(dense[i - 1].second, dense[i].second);
+                    done = false;
+                }
+            }
+            lim -= 1;
+        }
     }
 };
 

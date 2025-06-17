@@ -6,15 +6,31 @@
 
 #include <cstdint>
 #include <utility>
+#include <optional>
+#include <queue>
+#include <set>
 #include "ecs.hpp"
+
+using energy_type = int;
+
+
+// Always insert-sorted actors!
 
 extern const int action_cost;
 
 class ActorComponent;
+bool sortbyenergy(const ActorComponent &a , const ActorComponent &b);
 
 //std::get<ComponentArray<TComponent>>(componentArrays)
 class ActorSystem : public Registry::System {
 private:
+     struct compare {
+        bool operator()(const std::shared_ptr<ActorComponent> &lhs,
+                        const std::shared_ptr<ActorComponent> &rhs) const;
+    };
+
+    std::multiset<std::shared_ptr<ActorComponent>, compare> temp;
+
     static ActorSystem *instance;
 
     ActorSystem(Registry *ptr) : Registry::System(ptr) {}
@@ -22,6 +38,8 @@ private:
     ActorSystem(ActorSystem &other) = delete;
 
 public:
+    void nextTurn();
+
     void update() override;
 
     void wakeEntity(entity_id_type entid);
@@ -37,10 +55,9 @@ public:
 
 
 struct ActorComponent : public Component {
-    using energy_type = int;
     energy_type energy_count = 0;
-    energy_type energy_per_turn = 5;
-    std::function<void(entity_id_type &id)> action;
+    energy_type energy_per_turn;
+    std::function<void()> action;
 
     bool awake = false;
 
@@ -48,10 +65,18 @@ struct ActorComponent : public Component {
         if (!awake) {
             // std::cout << "Im actor for entity " << id << "and i've awoken!";
             awake = true;
+            energy_count=0;
             // function on wake up?}
         }
     }
-
+    void unwake()
+    {
+        if(awake)
+        {
+            awake = false;
+            energy_count = 0;
+        }
+    }
     bool canAct() {
         return energy_count >= action_cost;
     }
@@ -68,12 +93,16 @@ struct ActorComponent : public Component {
         energy_count -= n;
     }
 
-    ActorComponent(entity_id_type &ide, energy_type energy_per_turn,
-                   std::function<void(entity_id_type &id)> act = [](entity_id_type &id) {
-                       std::cout << "I'm the actor for entity  " << id << " and i'm performing my action!\n";
-                       ActorSystem::getInstance()->takeEnergy(id);
-                   }) : energy_per_turn(energy_per_turn), action(std::move(act)), Component(ide) {
-
+    ActorComponent(entity_id_type &ide, energy_type energy_per_turn = 5,
+                   std::optional<std::function<void()>> act = {} ) : energy_per_turn(energy_per_turn), Component(ide) {
+    if(act.has_value()) action = act.value();
+    else action = [this]() {
+            std::cout << "I'm the actor for entity  " << id << " and i'm performing my action!\n";
+        };
     }
 };
 
+
+template<>
+void Registry::Add<ActorComponent>(entity_id_type &entityId, energy_type energy_per_turn,
+                                   std::optional<std::function<void(entity_id_type &id)>> act);

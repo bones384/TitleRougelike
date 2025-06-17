@@ -43,13 +43,11 @@ class Registry {
 
 
     using ComponentMatrix = std::tuple<
-            sparse_vector<ActorComponent>,
-            sparse_vector<DummyComponent2>,
-            sparse_vector<DummyComponent1>
+            std::shared_ptr<sparse_vector<std::shared_ptr<ActorComponent>>>
     >;
 
 
-    ComponentMatrix regs;
+    std::shared_ptr<ComponentMatrix> regs;
     entity_id_type entity_count = 0;
 
 
@@ -72,9 +70,9 @@ public:
     std::vector<System *> systems;
 
     template<typename TComponent>
-    [[nodiscard]] sparse_vector<TComponent> &GetComponentDataArray();
+    [[nodiscard]] std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> GetComponentDataArray();
 
-    [[nodiscard]] ComponentMatrix &GetComponentMatrix();
+    [[nodiscard]] std::shared_ptr<ComponentMatrix> GetComponentMatrix();
 
     [[nodiscard]] std::shared_ptr<Entity> AddEntity();
 
@@ -95,23 +93,28 @@ public:
     template<typename TComponent, typename... ComponentArgs>
     requires std::derived_from<TComponent, Component>
     void Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args);
-
+Registry()
+{
+    regs = std::make_shared<ComponentMatrix>(
+            std::make_shared<sparse_vector<std::shared_ptr<ActorComponent>>>()
+    );
+}
 
 };
 
 
 template<typename TComponent>
-sparse_vector<TComponent> &Registry::GetComponentDataArray() {
-    return std::get<sparse_vector<TComponent>>(regs);
+std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> Registry::GetComponentDataArray() {
+    return std::get<std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>>>(*regs);
 }
 
 template<typename TComponent, typename... ComponentArgs>
 requires std::derived_from<TComponent, Component>
 void Registry::Add(entity_id_type &entityId, ComponentArgs ...args) {
 
-    sparse_vector<TComponent> &a = GetComponentDataArray<TComponent>();
+    std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> a = GetComponentDataArray<TComponent>();
 
-    a.push_back(entityId, std::forward<TComponent>(TComponent(entityId, args...)));
+    a->push_back(entityId, std::make_shared<TComponent>(entityId, args...));
 
 }
 
@@ -119,9 +122,9 @@ template<typename TComponent, typename... ComponentArgs>
 requires std::derived_from<TComponent, Component>
 void Registry::Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args) {
 
-    sparse_vector<TComponent> &a = GetComponentDataArray<TComponent>();
+    std::shared_ptr< sparse_vector<std::shared_ptr<TComponent>>> a = GetComponentDataArray<TComponent>();
 
-    a.push_back(entity->id, std::forward<TComponent>(TComponent(entity->id, args...)));
+    a->push_back(entity->id, std::make_shared<TComponent>(entity->id, args...));
 
 }
 // Multiple components
