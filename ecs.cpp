@@ -13,9 +13,15 @@ std::shared_ptr<Entity> Registry::AddEntity() {
 
 }
 
+Registry *Registry::getInstance() {
+if(instance== nullptr)
+{
+    instance = new Registry();
+}
+return instance;
+}
 
-
-
+Registry* Registry::instance = nullptr;
 
 Registry::System::System(Registry *ptr) : reg(ptr) {
 

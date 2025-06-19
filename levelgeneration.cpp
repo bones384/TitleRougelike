@@ -42,22 +42,7 @@ void Generator::makeEntrance(Room &r) {
 
     // Remove all rooms that cant get here!
 
-    auto invalid_rooms = std::ranges::remove_if(rooms.begin() + 1, rooms.end() - 1, [&midpoint](const coordTuple &x) {
-                                                    return astar_pathfind(midpoint, x).empty();
-                                                },
-                                                [](const Room &r) {
-                                                    return coordTuple(r.posx + r.width / 2, r.posy + r.height / 2);
-                                                });
 
-    for (auto &invalid_room: invalid_rooms) {
-        for (int dy = 0; dy < invalid_room.height; dy++)
-            for (int dx = 0; dx < invalid_room.width; dx++) {
-                coordTuple ct(invalid_room.posx + dx, invalid_room.posy + dy);
-                uncarve(ct);
-            }
-    }
-
-    rooms.erase(invalid_rooms.begin(), invalid_rooms.end());
     level->entrance=midpoint;
 
 }
@@ -511,6 +496,25 @@ std::vector<Room> Generator::generate() {
     {
         t.join();
     }
+
+
+    auto invalid_rooms = std::ranges::remove_if(rooms, [](const size_t &x) {
+                                                    return x==0;
+                                                },
+                                                [&distances](const Room &r) {
+                                                    return distances[{r.posx,r.posy}];
+                                                });
+
+    for (auto &invalid_room: invalid_rooms) {
+        for (int dy = 0; dy < invalid_room.height; dy++)
+            for (int dx = 0; dx < invalid_room.width; dx++) {
+                coordTuple ct(invalid_room.posx + dx, invalid_room.posy + dy);
+                uncarve(ct);
+            }
+    }
+
+    rooms.erase(invalid_rooms.begin(), invalid_rooms.end());
+
 
     auto extroom = std::ranges::max_element(rooms, std::ranges::less{},
                                             [&distances](auto const &r) {

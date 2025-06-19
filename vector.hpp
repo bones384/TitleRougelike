@@ -12,7 +12,7 @@
         }
         inline bool operator==( const coordTuple& rhs) const { return x==rhs.x and y==rhs.y; }
         inline bool operator!=( const coordTuple& rhs) const { return !(*this == rhs); }
-        inline coordTuple operator+ ( const coordTuple rhs) const  { coordTuple res(0,0); res.x=x+rhs.x; res.y=y+rhs.y; return res; }
+        inline coordTuple operator+ (const coordTuple &rhs) const  { coordTuple res(0, 0); res.x= x + rhs.x; res.y= y + rhs.y; return res; }
     };
 
 enum class tile_types

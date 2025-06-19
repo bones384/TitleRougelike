@@ -33,7 +33,15 @@ class Registry {
     std::shared_ptr<ComponentStorage> componentStorage;
     entity_id_type entity_count = 0;
 
+    Registry()
+    {
+        componentStorage = std::make_shared<ComponentStorage>();
+    }
+
+    static Registry *instance;
+
 public:
+    Registry(Registry &other) = delete;
 
     class System {
 
@@ -84,11 +92,8 @@ public:
     template<typename TComponent, typename... ComponentArgs>
     requires std::derived_from<TComponent, Component>
     void Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args);
-Registry()
-{
-componentStorage = std::make_shared<ComponentStorage>();
-}
 
+    static Registry *getInstance();
 };
 
 

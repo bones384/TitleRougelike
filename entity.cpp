@@ -12,6 +12,7 @@ Entity *Entity::moveToTile(coordTuple &where) {
         level->at({position})->entities_on_tile.remove(id);
     }
     position=where;
+    level->at({position})->entities_on_tile.push_back(id,this);
     return this;
 }
 
@@ -20,7 +21,7 @@ Entity *Entity::setDiscoveredFunction(std::function<void()> func) {
         return this;
 }
 
-Entity *Entity::putOnTile(coordTuple &where) {
+Entity *Entity::putOnTile(coordTuple where) {
     auto level =  Level::getInstance();
     position=where;
     level->at(position)->entities_on_tile.push_back(id,this);

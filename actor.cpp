@@ -115,8 +115,7 @@ temp.clear();
 }
 
 void ActorSystem::removeEntity(entity_id_type &entid) {
-    auto rg = *reg->getComponentDataArray<ActorComponent>();
-    rg.ifContainsRemove(entid);
+     reg->getComponentDataArray<ActorComponent>()->ifContainsRemove(entid);
 }
 
 bool sortbyenergy(const ActorComponent &a, const ActorComponent &b) {

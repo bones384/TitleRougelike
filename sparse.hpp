@@ -122,7 +122,7 @@ public:
     void ifContainsRemove(sparse_type id) {
         if (id > max_id)  return;
         if (sparse[id] == 0)  return;
-        remove ({dense[sparse[id] - 1].second});
+        remove (id);
 
     }
     void shrink_to_fit() {

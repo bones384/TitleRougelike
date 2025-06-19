@@ -119,8 +119,7 @@ public:
 
     void removeEntity(entity_id_type &entid) override
     {
-        auto rg = *reg->getComponentDataArray<CombatComponent>();
-        rg.ifContainsRemove(entid);
-    }
+        reg->getComponentDataArray<CombatComponent>()->ifContainsRemove(entid);
+   }
 };
 
