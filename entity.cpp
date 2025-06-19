@@ -5,7 +5,7 @@
 #include "entity.hpp"
 #include "level.hpp"
 #include "vector.hpp"
-Entity *Entity::moveToTile(sf::Vector2i &where) {
+Entity *Entity::moveToTile(coordTuple &where) {
     auto level =  Level::getInstance();
     if(position.x != -1)
     {
@@ -20,7 +20,7 @@ Entity *Entity::setDiscoveredFunction(std::function<void()> func) {
         return this;
 }
 
-Entity *Entity::putOnTile(sf::Vector2i &where) {
+Entity *Entity::putOnTile(coordTuple &where) {
     auto level =  Level::getInstance();
     position=where;
     level->at(position)->entities_on_tile.push_back(id,this);

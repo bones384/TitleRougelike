@@ -36,7 +36,7 @@ int RNG::randomIntBetweenInclusive(int from, int to) {
     std::uniform_int_distribution dist(from,to);
     return dist(r1->generator);
 }
-
+// roll [0,to]
 size_t RNG::randomSizeTBetweenInclusive(size_t to) {
     auto r1 = RNG::getInstance();
 

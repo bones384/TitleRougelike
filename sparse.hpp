@@ -12,13 +12,7 @@
 #include <optional>
 #include <algorithm>
 #include <ranges>
-//TODO: MAKE EXTERN?
 constexpr unsigned SPARSE_SET_MAX_ENT = std::numeric_limits<uint16_t>::max() - 1;
-
-//template<class T>
-//concept identifiable = requires(T &k) { k.id; };
-
-
 
 template<typename T>
 class sparse_vector {
@@ -125,7 +119,12 @@ public:
         dense.pop_back();
         currentSize--;
     }
+    void ifContainsRemove(sparse_type id) {
+        if (id > max_id)  return;
+        if (sparse[id] == 0)  return;
+        remove ({dense[sparse[id] - 1].second});
 
+    }
     void shrink_to_fit() {
         dense.shrink_to_fit();
     }

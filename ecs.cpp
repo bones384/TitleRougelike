@@ -13,9 +13,8 @@ std::shared_ptr<Entity> Registry::AddEntity() {
 
 }
 
-//std::shared_ptr<Registry::ComponentMatrix> Registry::GetComponentMatrix() {
-  //  return regs;
-//}
+
+
 
 
 Registry::System::System(Registry *ptr) : reg(ptr) {

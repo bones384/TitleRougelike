@@ -19,7 +19,9 @@ add_executable(sparseset main.cpp
         coinflip.hpp
         levelgeneration.cpp
         levelgeneration.hpp
-        astar.cpp)
+        astar.cpp
+        combat.cpp
+        combat.hpp)
 
 #target_compile_options(sparseset PRIVATE -fsanitize=address -fsanitize-recover=address -fno-omit-frame-pointer)
 #target_link_directories(sparseset PRIVATE "C:/Users/mkowa/CLionProjects/sparseset/cmake-build-release")

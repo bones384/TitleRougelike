@@ -7,6 +7,7 @@
 #include <ranges>
 #include <algorithm>
 
+
 void Tile::make_visible() {
     //std::cout << "Absolute x:" << position.x << ",y:" << position.y << " Made visible." << '\n';
     //what='M';
@@ -219,12 +220,16 @@ void Level::generate( int cols,int rows) {
         }
     }
     Generator g(600);
-    g.generate();
+    rooms = g.generate();
 }
 
 Tile *Level::at(coordTuple pos) {
     if (instance == nullptr) throw std::runtime_error("Attempting to access element of nongenerated Level!");
     return &tiles[(pos.y * width) + pos.x];
+}
+
+bool Level::outOfBounds(coordTuple pos) {
+    return(pos.x<0 or pos.y<0 or pos.x>=width or pos.y >= height);
 }
 
 

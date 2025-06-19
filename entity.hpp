@@ -20,10 +20,10 @@ struct Entity {
     bool active = false;
     bool discovered = false;
     std::function<void()> onDiscovered;
-    sf::Vector2i position = {-1,-1};
+    coordTuple position = {-1,-1};
     Entity *setDiscoveredFunction(std::function<void()> func);
-    Entity *moveToTile(sf::Vector2i &where);
-    Entity *putOnTile(sf::Vector2i &where);
+    Entity *moveToTile(coordTuple &where);
+    Entity *putOnTile(coordTuple &where);
     Entity(entity_id_type id) : id(id) {};
 
 };

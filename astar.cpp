@@ -61,6 +61,7 @@ route astar_pathfind(coordTuple src, coordTuple dest, std::function<double(coord
     };
 
     if (src == dest || isBlocking(dest)) {
+        final_path.push_back(dest);
         return final_path;
     }
 
@@ -118,7 +119,7 @@ route astar_pathfind(coordTuple src, coordTuple dest, std::function<double(coord
 
         for(auto &n : getNeighbours(node.pos))
         {
-            auto neighbourfunc = [&levelwidth,&levelheight,&isBlocking,&dest,&allMap,&node,&calculateDistance,&openList_for_threads, &destinationFound] (sf::Vector2i n) {
+            auto neighbourfunc = [&levelwidth,&levelheight,&isBlocking,&dest,&allMap,&node,&calculateDistance,&openList_for_threads, &destinationFound] (coordTuple n) {
                 auto neighbourindex = n.y*levelwidth+n.x;
                 double gNew, hNew, fNew;
                 if(!isBlocking(n)) {
@@ -215,6 +216,6 @@ std::size_t coordHash::operator()(const coordTuple &v) const {
     return std::hash<int>()(v.x) ^ std::hash<int>()(v.y) << 1;
     //return std::hash<T1>{}(v.first) ^ hash<T2>{}(v.second) << 1;    //same as above
 }
-std::size_t std::hash<sf::Vector2i>::operator()(const coordTuple &v) const {
+std::size_t std::hash<coordTuple>::operator()(const coordTuple &v) const {
     return std::hash<int>()(v.x) ^ std::hash<int>()(v.y) << 1;
 }

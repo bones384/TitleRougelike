@@ -14,15 +14,9 @@
 
 #include "vector.hpp"
 #include "sparse.hpp"
+#include "levelgeneration.hpp"
 
 class Entity;
-
-using coordTuple = sf::Vector2i;
-
-struct rowcolTuple {
-    int row;
-    int col;
-};
 
 struct Tile {
     bool visible = false;
@@ -31,6 +25,7 @@ struct Tile {
     bool discovered = false;
     // Will hold drawable for the tile?
     char what = '.';
+    tile_types type;
 
     bool generated = false; // is it floor tile
     bool connector = false; // is it a connector
@@ -63,11 +58,14 @@ class Level {
     Level(Level &other) = delete;
 
 public:
+
+    std::vector<Room> rooms;
     static Level *instance;
     std::set<Tile *> discovered_tiles;
     std::set<Tile *> visible_tiles;
     std::mutex fovmutex;
-
+    coordTuple entrance = {-1,-1};
+    coordTuple exit = {-1,-1};
 
     static Level *getInstance();
 
@@ -86,10 +84,7 @@ public:
     void computeFov(coordTuple origin, const std::function<bool(coordTuple)> &is_blocking = isBlocking,
                     const std::function<void(coordTuple)> &mark_visible = setVisible);
 
-    bool outOfBounds(coordTuple pos)
-    {
-        return(pos.x<0 or pos.y<0 or pos.x>=width or pos.y >= height);
-    }
+    bool outOfBounds(coordTuple pos);
 };
 
 // Mark tile at pos as visible, add it to visible and discovered tile lists

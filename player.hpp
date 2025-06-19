@@ -18,23 +18,54 @@ class Player {
     Player(Player &other) = delete;
 
 public:
+
+    int maxhp = 20;
+    int hp = 20;
+
+    int score = 0;
+    int xp = 0;
+
+    int dmg_min = 1;
+    int dmg_max = 5;
+
     bool isPlayerTurn = false;
-    sf::Vector2i player_pos = {-1, -1};
+    coordTuple player_pos = {-1, -1};
 
     static Player *getInstance();
 
     static void init(entity_id_type &id);
 
-    void move(coordTuple offset) {
-        Level::getInstance()->at(player_pos)->what = '.';
-
-        player_pos.x += offset.x;
-        player_pos.y += offset.y;
-
-        if (player_pos.x < 0 or player_pos.x >= Level::getInstance()->width) player_pos.x -= offset.x;
-        if (player_pos.y < 0 or player_pos.y >= Level::getInstance()->height) player_pos.y -= offset.y;
-
-        Level::getInstance()->at(player_pos)->what = '@';
+    void processMove(coordTuple direction) {
+        auto level = Level::getInstance();
+        auto target_pos = player_pos+direction;
+        // 1) is target out of bounds? If so, don't do anything
+        if(level->outOfBounds(target_pos)) return;
+        auto target_tile = (level->at(target_pos));
+        // 2) is there an entity on the target tile?
+        if(!target_tile->entities_on_tile.empty())
+        {
+            // if so, what kind? if enemy, attack then try to move, if item, pick up, etc.
+            isPlayerTurn = false;
+            return;
+        }
+        // try to move into the tile (if you killed something you can takie it's place
+        if(!target_tile->blocks_walking)
+        {
+            player_pos = target_pos;
+            // Is it the exit? Update to ask for confirmation of descent
+            if(target_tile->type==tile_types::stair_down)
+            {
+                // We're leaving! Reset ECS and Level to only contain the bare minimum,
+                // generate new level, move player
+                //TODO: Move to a custom "Next level" function, part of a level handler with different level types?
+                level->reset();
+                level->generate(65,35);
+                player_pos=level->entrance;
+                score+=1000;
+            }
+            isPlayerTurn = false;
+            return;
+        }
     }
 
     static entity_id_type player_id;

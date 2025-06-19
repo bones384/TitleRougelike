@@ -10,6 +10,7 @@
 #include "sparse.hpp"
 #include "vector.hpp"
 #include "entity.hpp"
+#include "level.hpp"
 
 class Entity;
 
@@ -40,6 +41,7 @@ public:
         Registry *reg;
     public:
         virtual void update() = 0;
+        virtual void removeEntity(entity_id_type &id) = 0;
 
         System(Registry *ptr);
 
@@ -51,10 +53,20 @@ public:
     std::vector<System *> systems;
 
     template<typename TComponent>
-    [[nodiscard]] std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> GetComponentDataArray();
+    [[nodiscard]] std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> getComponentDataArray();
 
     [[nodiscard]] std::shared_ptr<Entity> AddEntity();
-
+    void removeEntity(entity_id_type &ide)
+    {
+        std::cout<<"Removing entity "<<ide<< '\n';
+        for(auto &x : systems)
+        {
+            x->removeEntity(ide);
+        }
+        auto ent = entities.ifContainsGet(ide);
+        Level::getInstance()->at(ent.value()->position)->entities_on_tile.ifContainsRemove(ide);
+        entities.ifContainsRemove(ide);
+    }
     template<typename TSystemType, typename... Args>
     requires std::derived_from<TSystemType, System>
     void AddSystem(Args ...args) {
@@ -81,7 +93,7 @@ componentStorage = std::make_shared<ComponentStorage>();
 
 
 template<typename TComponent>
-std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> Registry::GetComponentDataArray() {
+std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> Registry::getComponentDataArray() {
     size_t typeID = type_hash<TComponent>();
     auto it = componentStorage->find(typeID);
 
@@ -100,7 +112,7 @@ template<typename TComponent, typename... ComponentArgs>
 requires std::derived_from<TComponent, Component>
 void Registry::Add(entity_id_type &entityId, ComponentArgs ...args) {
 
-    std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> a = GetComponentDataArray<TComponent>();
+    std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> a = getComponentDataArray<TComponent>();
 
     a->push_back(entityId, std::make_shared<TComponent>(entityId, args...));
 
@@ -110,7 +122,7 @@ template<typename TComponent, typename... ComponentArgs>
 requires std::derived_from<TComponent, Component>
 void Registry::Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args) {
 
-    std::shared_ptr< sparse_vector<std::shared_ptr<TComponent>>> a = GetComponentDataArray<TComponent>();
+    std::shared_ptr< sparse_vector<std::shared_ptr<TComponent>>> a = getComponentDataArray<TComponent>();
 
     a->push_back(entity->id, std::make_shared<TComponent>(entity->id, args...));
 

@@ -43,10 +43,13 @@ public:
     void update() override;
 
     void wakeEntity(entity_id_type entid);
+    void unwakeEntity(entity_id_type entid);
 
     void takeEnergy(entity_id_type entid, int n);
 
     void takeEnergy(entity_id_type entid);
+
+    void removeEntity(entity_id_type &entid) override;
 
     static ActorSystem *getInstance();
 
@@ -57,7 +60,7 @@ public:
 struct ActorComponent : public Component {
     energy_type energy_count = 0;
     energy_type energy_per_turn;
-    std::function<void()> action;
+    std::function<void(std::shared_ptr<ActorComponent>)> action;
 
     bool awake = false;
 
@@ -94,10 +97,10 @@ struct ActorComponent : public Component {
     }
 
     ActorComponent(entity_id_type &ide, energy_type energy_per_turn = 5,
-                   std::optional<std::function<void()>> act = {} ) : energy_per_turn(energy_per_turn), Component(ide) {
+                   std::optional<std::function<void(std::shared_ptr<ActorComponent>)>> act = {} ) : energy_per_turn(energy_per_turn), Component(ide) {
     if(act.has_value()) action = act.value();
-    else action = [this]() {
-            std::cout << "I'm the actor for entity  " << id << " and i'm performing my action!\n";
+    else action = [this](std::shared_ptr<ActorComponent> act) {
+            std::cout << "I'm the actor for entity  " << act->id << " and i'm performing my action!\n";
         };
     }
 };

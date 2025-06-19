@@ -16,7 +16,7 @@ struct coordHash
 };
 
 template <>
-struct std::hash<sf::Vector2i>
+struct std::hash<coordTuple>
 {
     std::size_t operator()(const coordTuple & v) const;
 };

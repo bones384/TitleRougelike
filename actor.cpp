@@ -4,11 +4,6 @@
 #include <thread>
 #include "actor.hpp"
 
-// TODO: Make update system use a seperate buffer for awake entities that is sorted,
-//  remove when energy is 0 or put tu sleep, if empty then new turn
-// go from highest energy to lowest, try to act if cant go to next, if none can act then turn
-// if act then take energy, resort
-
 
 
 
@@ -35,7 +30,7 @@ while (true) {
         std::cout << "It can act!\n";
 
         // Act!
-        ptr->action();
+        ptr->action(ptr);
         // Take energy!
         ptr->takeEnergy();
         if (!ptr->canAct()) {
@@ -68,21 +63,25 @@ while (true) {
 }
 
 void ActorSystem::takeEnergy(entity_id_type entid) {
-    auto ent = reg->GetComponentDataArray<ActorComponent>()->ifContainsGet(entid);
+    auto ent = reg->getComponentDataArray<ActorComponent>()->ifContainsGet(entid);
     if (ent.has_value()) ent.value()->takeEnergy();
 }
 
 void ActorSystem::takeEnergy(entity_id_type entid, int n) {
-    auto ent = reg->GetComponentDataArray<ActorComponent>()->ifContainsGet(entid);
+    auto ent = reg->getComponentDataArray<ActorComponent>()->ifContainsGet(entid);
     if (ent.has_value()) ent.value()->takeEnergy(n);
 }
 
 void ActorSystem::wakeEntity(entity_id_type entid) {
     //std::cout << "Waking entity " << entid << "\n";
-    auto ent = reg->GetComponentDataArray<ActorComponent>()->ifContainsGet(entid);
+    auto ent = reg->getComponentDataArray<ActorComponent>()->ifContainsGet(entid);
     if (ent.has_value()) ent.value()->wakeup();
 }
-
+void ActorSystem::unwakeEntity(entity_id_type entid) {
+    //std::cout << "unwaking entity " << entid << "\n";
+    auto ent = reg->getComponentDataArray<ActorComponent>()->ifContainsGet(entid);
+    if (ent.has_value()) ent.value()->unwake();
+}
 ActorSystem *ActorSystem::instance = nullptr;
 
 ActorSystem *ActorSystem::getInstance() {
@@ -102,7 +101,7 @@ void ActorSystem::init(Registry *reg) {
 void ActorSystem::nextTurn() {
     std::cout<<"A new turn is happening!\n";
 temp.clear();
-    for (auto &x: *reg->GetComponentDataArray<ActorComponent>()) {
+    for (auto &x: *reg->getComponentDataArray<ActorComponent>()) {
         std::cout<<"Checking component for entity "<<x->id<<"\n";
 
         if (x->awake) {
@@ -115,6 +114,11 @@ temp.clear();
     }
 }
 
+void ActorSystem::removeEntity(entity_id_type &entid) {
+    auto rg = *reg->getComponentDataArray<ActorComponent>();
+    rg.ifContainsRemove(entid);
+}
+
 bool sortbyenergy(const ActorComponent &a, const ActorComponent &b) {
     if(!a.awake and b.awake) return true;
     return a.energy_count<b.energy_count;
@@ -125,12 +129,12 @@ template<>
 void Registry::Add<ActorComponent>(entity_id_type &entityId, energy_type energy_per_turn,
                                    std::optional<std::function<void(entity_id_type &id)>> act) {
 
-    sparse_vector<ActorComponent> &a = GetComponentDataArray<ActorComponent>();
+    sparse_vector<ActorComponent> &a = getComponentDataArray<ActorComponent>();
 
     if(act.has_value()) a.insertSorted(entityId, std::forward<ActorComponent>(ActorComponent(entityId, energy_per_turn,act.value())),sortbyenergy);
     else a.insertSorted(entityId, std::forward<ActorComponent>(ActorComponent(entityId, energy_per_turn,act.value())),sortbyenergy);
 }
 */
 bool ActorSystem::compare::operator()(const std::shared_ptr<ActorComponent> &lhs, const std::shared_ptr<ActorComponent> &rhs) const {
-    return lhs->energy_count < rhs->energy_count;
+    return lhs->energy_count > rhs->energy_count;
 }
