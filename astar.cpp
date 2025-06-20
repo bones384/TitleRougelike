@@ -60,7 +60,7 @@ astar_pathfind(coordTuple src, coordTuple dest, std::function<double(coordTuple 
         return Level::getInstance()->at(where)->blocks_walking;
     };
 
-    if (src == dest || isBlocking(dest)) {
+    if (src == dest ) {
         final_path.push_back(dest);
         return final_path;
     }
@@ -113,13 +113,14 @@ astar_pathfind(coordTuple src, coordTuple dest, std::function<double(coordTuple 
         allMap[nodeindex].closed = true;
 
         std::vector<std::thread> threads;
+        threads.reserve(8);
 
         for (auto &n: getNeighbours(node.pos)) {
             auto neighbourfunc = [&levelwidth, &levelheight, &isBlocking, &dest, &allMap, &node, &calculateDistance, &openList_for_threads, &destinationFound](
                     coordTuple n) {
                 auto neighbourindex = n.y * levelwidth + n.x;
                 double gNew, hNew, fNew;
-                if (!isBlocking(n)) {
+                if (!isBlocking(n) || n==dest) {
                     if (n == dest) {
                         allMap[neighbourindex].camefrom = node.pos;
                         destinationFound = true;
@@ -139,9 +140,9 @@ astar_pathfind(coordTuple src, coordTuple dest, std::function<double(coordTuple 
             };
             threads.emplace_back(neighbourfunc, n);
         }
-        for (auto &t: threads) {
-            t.join();
-        }
+       for (auto &thr : threads) {
+           if(thr.joinable()) thr.join();
+       }
         if (destinationFound) return makePath();
         threads.clear();
     }

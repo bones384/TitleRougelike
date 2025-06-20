@@ -14,7 +14,7 @@
         RNG() {};
 
     public:
-        static std::mt19937 generator;
+         std::mt19937 generator;
 
         static std::uniform_int_distribution<> percentile;
         static std::uniform_int_distribution<> uniformDistribution;
@@ -23,9 +23,12 @@
         static void setSeed(int seed);
         friend bool flipCoin();
         friend bool percentileRoll(int chance);
-        static int randomIntBetweenInclusive(int from, int to);
-        static size_t randomSizeTBetweenInclusive(size_t to);
+        friend int randomIntBetweenInclusive(int from, int to);
+        friend size_t randomSizeTBetweenInclusive(size_t to);
     };
+
+int randomIntBetweenInclusive(int from, int to);
+size_t randomSizeTBetweenInclusive(size_t to);
 
     /**
      * @brief Funkcja symulująca rzut monetą

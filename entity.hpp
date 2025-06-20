@@ -13,10 +13,11 @@ enum class entity_types {
     enemy,
     player
 };
-enum class entity_sprites {
-    none,
-    player,
-    tax_evasion
+enum class entity_sprites : char {
+    none = '?',
+    player = '@',
+    tax_evasion = 'o',
+    carrot_druid = 'I'
 };
 
 struct Entity {
@@ -32,10 +33,10 @@ struct Entity {
     entity_id_type id;
     bool active = false;
     bool discovered = false;
-    std::function<void()> onDiscovered = []() { return; };
+    std::function<void(entity_id_type id)> onDiscovered = [](entity_id_type id) { return; };
     coordTuple position = {-1, -1};
 
-    Entity *setDiscoveredFunction(std::function<void()> func);
+    Entity *setDiscoveredFunction(std::function<void(entity_id_type)> func);
 
     Entity *moveToTile(coordTuple &where);
 

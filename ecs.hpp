@@ -73,7 +73,9 @@ public:
             x->removeEntity(ide);
         }
         auto ent = entities.ifContainsGet(ide);
-        Level::getInstance()->at(ent.value()->position)->entities_on_tile.ifContainsRemove(ide);
+        if(ent.has_value()) {
+            Level::getInstance()->at(ent.value()->position)->entities_on_tile.ifContainsRemove(ide);
+            Level::getInstance()->at(ent.value()->position)->blocks_walking= false; }
         entities.ifContainsRemove(ide);
     }
 
@@ -93,7 +95,7 @@ public:
 
     template<typename TComponent, typename... ComponentArgs>
     requires std::derived_from<TComponent, Component>
-    void Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args);
+    Registry *Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args);
 
     static Registry *getInstance();
 
@@ -135,11 +137,11 @@ void Registry::Add(entity_id_type &entityId, ComponentArgs ...args) {
 
 template<typename TComponent, typename... ComponentArgs>
 requires std::derived_from<TComponent, Component>
-void Registry::Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args) {
+Registry *Registry::Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args) {
 
     std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> a = getComponentDataArray<TComponent>();
 
     a->push_back(entity->id, std::make_shared<TComponent>(entity->id, args...));
-
+    return instance;
 }
 

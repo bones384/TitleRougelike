@@ -7,9 +7,9 @@
 std::shared_ptr<Entity> Registry::AddEntity() {
 
     entity_id_type ent = entity_count++;
-    auto entity = std::make_shared<Entity>(Entity(ent));
-    entities.push_back(ent, std::forward<std::shared_ptr<Entity>>(entity));
-    return entity;
+
+    entities.push_back(ent, std::make_shared<Entity>(Entity(ent)));
+    return entities.get(ent);
 
 }
 

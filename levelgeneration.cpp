@@ -3,6 +3,8 @@
 //
 
 #include "levelgeneration.hpp"
+#include "enemy.hpp"
+#include "coinflip.hpp"
 
 void uncarve(coordTuple &pos) {
     auto level = Level::getInstance();
@@ -42,7 +44,7 @@ void Generator::makeEntrance(Room &r) {
 
     // Remove all rooms that cant get here!
 
-
+    r.isEntrance = true;
     level->entrance = midpoint;
 
 }
@@ -59,6 +61,7 @@ void Generator::makeExit(Room &r) {
         tpos->type = tile_types::brazier;
     }
     level->exit = midpoint;
+    r.isExit = true;
 }
 
 
@@ -78,9 +81,9 @@ void Generator::addRooms() {
     //
     auto level = Level::getInstance();
     for (int i = 0; i < numRoomTries; i++) {
-        int size = dist1(RNG::generator) * 2 + 1;
+        int size = dist1(RNG::getInstance()->generator) * 2 + 1;
         std::uniform_int_distribution dist2(0, 1 + (size / 2) - 1);
-        int rectangularity = dist2(RNG::generator) * 2;
+        int rectangularity = dist2(RNG::getInstance()->generator) * 2;
         int width = size;
         int height = size;
         if (flipCoin()) {
@@ -90,8 +93,8 @@ void Generator::addRooms() {
         std::uniform_int_distribution dist3(0, ((level->width - width) / 2) - 1);
         std::uniform_int_distribution dist4(0, ((level->height - height) / 2) - 1);
 
-        int x = dist3(RNG::generator) * 2 + 1;
-        int y = dist4(RNG::generator) * 2 + 1;
+        int x = dist3(RNG::getInstance()->generator) * 2 + 1;
+        int y = dist4(RNG::getInstance()->generator) * 2 + 1;
 
         Room room(x, y, width, height);
         bool overlaps = false;
@@ -262,7 +265,7 @@ void Generator::connectRegions() {
         graph[i] = std::set<int>();
     }
     while (!connectors.empty()) {
-        auto where = RNG::randomSizeTBetweenInclusive((connectors.size()) - 1);
+        auto where = randomSizeTBetweenInclusive((connectors.size()) - 1);
         auto connector = connectors[where];
         addJunction(connector, connectorDir[connector]);
 // Check if done is:
@@ -433,6 +436,20 @@ void decorate(Room &room) {
     }
 }
 
+void addEnemyToRoom(const Room &room, const std::string &enemy_name) {
+    int room_x = room.posx;
+    int room_y = room.posy;
+    coordTuple pos(-1, -1);
+    while (true) {
+        int dx = randomSizeTBetweenInclusive(room.width - 1);
+        int dy = randomSizeTBetweenInclusive(room.height - 1);
+        pos = {room_x + dx, room_y + dy};
+        if (!Level::getInstance()->at(pos)->blocks_walking) break;
+    }
+    EnemyFactory::spawn(enemy_name, pos);
+}
+
+
 std::vector<Room> Generator::generate() {
 
     auto level = Level::getInstance();
@@ -464,8 +481,8 @@ std::vector<Room> Generator::generate() {
     //std::ranges::sort();
     std::ranges::sort(rooms, std::ranges::greater{},
                       [](auto const &r) { return r.height * r.width; });
-    auto entroom = rooms.front();
-    makeEntrance(entroom);
+    auto entroom = rooms.begin();
+    makeEntrance(*entroom);
     std::vector<std::thread> threads;
 
     std::unordered_map<coordTuple, std::promise<size_t>> distances_p;
@@ -480,8 +497,8 @@ std::vector<Room> Generator::generate() {
     for (auto &room: rooms) {
         threads.emplace_back([entroom](Room r, std::promise<size_t> &&prom) {
             prom.set_value(astar_pathfind(
-                    {entroom.posx + (entroom.width / 2),
-                     entroom.posy + (entroom.height / 2)},
+                    {entroom->posx + (entroom->width / 2),
+                     entroom->posy + (entroom->height / 2)},
                     {r.posx + (r.width / 2), r.posy + (r.height / 2)}, taxicabDistance).size());
         }, room, std::move(distances_p[{room.posx, room.posy}]));
     }
@@ -526,12 +543,53 @@ std::vector<Room> Generator::generate() {
 
     makeExit(*extroom);
 
-    threads.clear();
+    //threads.clear();
     for (auto &room: rooms) {
-        threads.emplace_back(decorate, std::ref(room));
+       // threads.emplace_back(decorate, std::ref(room));
+        decorate(room);
     }
-    for (auto &t: threads) {
-        t.join();
+   // for (auto &t: threads) {
+    //    t.join();
+   // }
+
+    // If no room is exit/entrance, something broke.
+    bool ent, ex;
+    ent = false;
+    ex = false;
+    for (auto &r: rooms) {
+        if (r.isEntrance) ent = true;
+        if (r.isExit) ex = true;
+        if (ent and ex) break;
     }
+    if (!ex or !ent) {
+        rooms.clear();
+        delete _regions;
+        _regions = nullptr;
+        return generate();
+    }
+
+    auto enemy_type_count = EnemyFactory::map.size();
+    //Enemy time!
+    auto enemy_points_remaining = enemy_points;
+    while (enemy_points_remaining > 0) {
+        //Pick random enemy
+        auto it = EnemyFactory::map.begin();
+        std::advance(it, randomSizeTBetweenInclusive(enemy_type_count-1));
+        //Can it be afforded?
+        if (it->second.cost <= enemy_points_remaining) {
+            // If so, place in random room
+            Room room{1, 1, 1, 1};
+            while (true) {
+                room = rooms[randomSizeTBetweenInclusive(rooms.size()-1)];
+                if (!room.isEntrance) break;
+            }
+            addEnemyToRoom(room, it->first);
+            //Deduce cost
+            enemy_points_remaining -= it->second.cost;
+
+        }
+    }
+
     return rooms;
 }
+

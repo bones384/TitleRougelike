@@ -111,6 +111,8 @@ void ActorSystem::nextTurn() {
 }
 
 void ActorSystem::removeEntity(entity_id_type &entid) {
+    auto x = reg->getComponentDataArray<ActorComponent>()->ifContainsGet(entid);
+    if(x.has_value()) temp.erase(x.value());
     reg->getComponentDataArray<ActorComponent>()->ifContainsRemove(entid);
 }
 

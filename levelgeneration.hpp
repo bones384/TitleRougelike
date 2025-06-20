@@ -36,6 +36,7 @@ public:
     int roomMinSize = 2;
     int windingPercent = 20;
 
+    int enemy_points = 10;
     int min_room_count = 3;
 
     std::vector<Room> rooms;

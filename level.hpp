@@ -11,11 +11,10 @@
 #include <cmath>
 #include <future>
 
-
 #include "vector.hpp"
 #include "sparse.hpp"
 #include "levelgeneration.hpp"
-
+class Generator;
 class Entity;
 
 struct Tile {
@@ -40,7 +39,7 @@ struct Tile {
 
     Tile();
 
-    sparse_vector<Entity *> entities_on_tile;
+    sparse_vector<std::shared_ptr<Entity>> entities_on_tile;
 };
 
 void setVisible(coordTuple pos);
@@ -72,7 +71,7 @@ public:
     int height, width;
     Tile *at(coordTuple pos);
 
-    void generate(int rows, int cols);
+    void generate(int rows, int cols, Generator g);
 
     void reset();
 

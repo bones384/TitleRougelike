@@ -13,10 +13,10 @@ void Tile::make_visible() {
     //what='M';
     visible = true;
     discovered = true;
-    for (auto &x: entities_on_tile) {
-        auto ent = *x;
-        ent.discovered = true;
-        ent.onDiscovered();
+    for (const auto& x: entities_on_tile) {
+        if(!x->discovered) { x->onDiscovered(x->id);}
+        x->discovered = true;
+
     }
 }
 
@@ -205,7 +205,7 @@ void Level::reset() {
     tiles = nullptr;
 }
 
-void Level::generate(int cols, int rows) {
+void Level::generate(int cols, int rows, Generator g) {
     std::scoped_lock lock(Level::getInstance()->fovmutex);
     height = rows;
     width = cols;
@@ -215,7 +215,6 @@ void Level::generate(int cols, int rows) {
             tiles[y * width + x].setPos({x, y});
         }
     }
-    Generator g(600);
     rooms = g.generate();
 }
 

@@ -96,7 +96,7 @@ public:
         std::uniform_int_distribution dist(attacker_comp.value()->min_dmg, attacker_comp.value()->max_dmg);
 
         // Roll damage
-        int dmg = dist(RNG::generator);
+        int dmg = dist(RNG::getInstance()->generator);
         std::cout << attacker << " Rolled damage: " << dmg << "!\n";
 
         // Use targets defense

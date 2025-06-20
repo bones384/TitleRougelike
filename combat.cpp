@@ -22,7 +22,8 @@ void CombatSystem::init(Registry *reg) {
 
 void CombatSystem::update() {
     std::cout << "Combat system updating - bring out yer dead!\n";
-    for (auto &x: *Registry::getInstance()->getComponentDataArray<CombatComponent>()) {
+    auto reg_cpy = *Registry::getInstance()->getComponentDataArray<CombatComponent>();
+    for (auto x: reg_cpy) {
         if (!x->alive) {
             std::cout << x->id << " is no longer alive, executing func...\n";
             x->onDeath(x);
