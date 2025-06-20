@@ -19,12 +19,13 @@ using energy_type = int;
 extern const int action_cost;
 
 class ActorComponent;
-bool sortbyenergy(const ActorComponent &a , const ActorComponent &b);
+
+bool sortbyenergy(const ActorComponent &a, const ActorComponent &b);
 
 //std::get<ComponentArray<TComponent>>(componentArrays)
 class ActorSystem : public Registry::System {
 private:
-     struct compare {
+    struct compare {
         bool operator()(const std::shared_ptr<ActorComponent> &lhs,
                         const std::shared_ptr<ActorComponent> &rhs) const;
     };
@@ -43,6 +44,7 @@ public:
     void update() override;
 
     void wakeEntity(entity_id_type entid);
+
     void unwakeEntity(entity_id_type entid);
 
     void takeEnergy(entity_id_type entid, int n);
@@ -54,6 +56,8 @@ public:
     static ActorSystem *getInstance();
 
     static void init(Registry *reg);
+
+    void clear() override;
 };
 
 
@@ -68,18 +72,18 @@ struct ActorComponent : public Component {
         if (!awake) {
             // std::cout << "Im actor for entity " << id << "and i've awoken!";
             awake = true;
-            energy_count=0;
+            energy_count = 0;
             // function on wake up?}
         }
     }
-    void unwake()
-    {
-        if(awake)
-        {
+
+    void unwake() {
+        if (awake) {
             awake = false;
             energy_count = 0;
         }
     }
+
     bool canAct() {
         return energy_count >= action_cost;
     }
@@ -97,11 +101,13 @@ struct ActorComponent : public Component {
     }
 
     ActorComponent(entity_id_type &ide, energy_type energy_per_turn = 5,
-                   std::optional<std::function<void(std::shared_ptr<ActorComponent>)>> act = {} ) : energy_per_turn(energy_per_turn), Component(ide) {
-    if(act.has_value()) action = act.value();
-    else action = [this](std::shared_ptr<ActorComponent> act) {
-            std::cout << "I'm the actor for entity  " << act->id << " and i'm performing my action!\n";
-        };
+                   std::optional<std::function<void(std::shared_ptr<ActorComponent>)>> act = {}) : energy_per_turn(
+            energy_per_turn), Component(ide) {
+        if (act.has_value()) action = act.value();
+        else
+            action = [this](std::shared_ptr<ActorComponent> act) {
+                std::cout << "I'm the actor for entity  " << act->id << " and i'm performing my action!\n";
+            };
     }
 };
 

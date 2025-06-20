@@ -3,6 +3,7 @@
 //
 
 #include "combat.hpp"
+
 CombatSystem *CombatSystem::instance = nullptr;
 
 CombatSystem *CombatSystem::getInstance() {
@@ -11,22 +12,23 @@ CombatSystem *CombatSystem::getInstance() {
 }
 
 void CombatSystem::init(Registry *reg) {
-    std::cout<<"Combat system initialising!\n";
+    std::cout << "Combat system initialising!\n";
 
     if (instance == nullptr) instance = new CombatSystem(reg);
 
     std::cout << "Combat system initialised!\n";
 
 }
+
 void CombatSystem::update() {
-    std::cout<<"Combat system updating - bring out yer dead!\n";
-    for(auto &x : *reg->getComponentDataArray<CombatComponent>()) {
-        if (!x->alive)
-        {
-            std::cout<<x->id<<" is no longer alive, executing func...\n";
+    std::cout << "Combat system updating - bring out yer dead!\n";
+    for (auto &x: *Registry::getInstance()->getComponentDataArray<CombatComponent>()) {
+        if (!x->alive) {
+            std::cout << x->id << " is no longer alive, executing func...\n";
             x->onDeath(x);
+            if (Registry::getInstance()->entities[x->id]->entity_type == entity_types::player) continue;
             // Remove entity!
-            std::cout<<x->id<<" is about to be removed...\n";
+            std::cout << x->id << " is about to be removed...\n";
 
             reg->removeEntity(x->id);
 

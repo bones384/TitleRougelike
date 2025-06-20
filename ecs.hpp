@@ -29,12 +29,11 @@ constexpr size_t type_hash() {
 class Registry {
 
 
-    using ComponentStorage = std::unordered_map<size_t , std::shared_ptr<void>>;
+    using ComponentStorage = std::unordered_map<size_t, std::shared_ptr<void>>;
     std::shared_ptr<ComponentStorage> componentStorage;
-    entity_id_type entity_count = 0;
+    static entity_id_type entity_count;
 
-    Registry()
-    {
+    Registry() {
         componentStorage = std::make_shared<ComponentStorage>();
     }
 
@@ -49,32 +48,35 @@ public:
         Registry *reg;
     public:
         virtual void update() = 0;
+
         virtual void removeEntity(entity_id_type &id) = 0;
 
         System(Registry *ptr);
 
         static void init() {};
 
+        virtual void clear() = 0;
+
         static System *getInstance() { return nullptr; };
     };
 
-    std::vector<System *> systems;
+    static std::vector<System *> systems;
 
     template<typename TComponent>
     [[nodiscard]] std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> getComponentDataArray();
 
     [[nodiscard]] std::shared_ptr<Entity> AddEntity();
-    void removeEntity(entity_id_type &ide)
-    {
-        std::cout<<"Removing entity "<<ide<< '\n';
-        for(auto &x : systems)
-        {
+
+    void removeEntity(entity_id_type &ide) {
+        std::cout << "Removing entity " << ide << '\n';
+        for (auto &x: systems) {
             x->removeEntity(ide);
         }
         auto ent = entities.ifContainsGet(ide);
         Level::getInstance()->at(ent.value()->position)->entities_on_tile.ifContainsRemove(ide);
         entities.ifContainsRemove(ide);
     }
+
     template<typename TSystemType, typename... Args>
     requires std::derived_from<TSystemType, System>
     void AddSystem(Args ...args) {
@@ -82,7 +84,7 @@ public:
         systems.push_back(TSystemType::getInstance());
     }
 
-    sparse_vector<std::shared_ptr<Entity>> entities;
+    static sparse_vector<std::shared_ptr<Entity>> entities;
 
 
     template<typename TComponent, typename... ComponentArgs>
@@ -94,6 +96,14 @@ public:
     void Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args);
 
     static Registry *getInstance();
+
+    static void clearEntities() {
+        for (auto &s: systems) {
+            s->clear();
+        }
+        entities.clear();
+        entity_count = 0;
+    }
 };
 
 
@@ -127,8 +137,9 @@ template<typename TComponent, typename... ComponentArgs>
 requires std::derived_from<TComponent, Component>
 void Registry::Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args) {
 
-    std::shared_ptr< sparse_vector<std::shared_ptr<TComponent>>> a = getComponentDataArray<TComponent>();
+    std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> a = getComponentDataArray<TComponent>();
 
     a->push_back(entity->id, std::make_shared<TComponent>(entity->id, args...));
 
 }
+

@@ -12,6 +12,7 @@
 #include <optional>
 #include <algorithm>
 #include <ranges>
+
 constexpr unsigned SPARSE_SET_MAX_ENT = std::numeric_limits<uint16_t>::max() - 1;
 
 template<typename T>
@@ -26,39 +27,66 @@ public:
 
     struct iterator {
         using iterator_category = std::random_access_iterator_tag;
-        using difference_type   = std::ptrdiff_t;
-        using value_type        = T;
-        using pointer           = value_type*;  // or also T*
-        using reference         = value_type&;  // or also T&
+        using difference_type = std::ptrdiff_t;
+        using value_type = T;
+        using pointer = value_type *;  // or also T*
+        using reference = value_type &;  // or also T&
 
         using internal_iter = typename std::vector<dense_type>::iterator;
         internal_iter it;
+
         iterator(internal_iter _it) : it(_it) {}
 
         reference operator*() const { return it->first; }
+
         pointer operator->() const { return &it->first; }
 
-        iterator& operator++() { ++it; return *this; }
-        iterator operator++(int) { iterator tmp = *this; ++(*this); return tmp; }
+        iterator &operator++() {
+            ++it;
+            return *this;
+        }
+
+        iterator operator++(int) {
+            iterator tmp = *this;
+            ++(*this);
+            return tmp;
+        }
 
 
-        iterator& operator--() { --it; return *this; }
-        iterator operator--(int) { iterator tmp = *this; --(*this); return tmp; }
+        iterator &operator--() {
+            --it;
+            return *this;
+        }
 
-        iterator& operator+=(difference_type n) { it += n; return *this; }
-        iterator& operator-=(difference_type n) { it -= n; return *this; }
+        iterator operator--(int) {
+            iterator tmp = *this;
+            --(*this);
+            return tmp;
+        }
+
+        iterator &operator+=(difference_type n) {
+            it += n;
+            return *this;
+        }
+
+        iterator &operator-=(difference_type n) {
+            it -= n;
+            return *this;
+        }
 
         iterator operator+(difference_type n) const { return iterator(it + n); }
+
         iterator operator-(difference_type n) const { return iterator(it - n); }
 
-        difference_type operator-(const iterator& other) const { return it - other.it; }
+        difference_type operator-(const iterator &other) const { return it - other.it; }
 
         reference operator[](difference_type n) const { return it[n].first; }
 
-        bool operator==(const iterator& other) const { return it == other.it; }
-        bool operator!=(const iterator& other) const { return it != other.it; }
+        bool operator==(const iterator &other) const { return it == other.it; }
 
-        auto operator<=>(const iterator& other) const = default;
+        bool operator!=(const iterator &other) const { return it != other.it; }
+
+        auto operator<=>(const iterator &other) const = default;
 
 
         // ... implement rest
@@ -74,27 +102,25 @@ public:
     void push_back(const sparse_type &where, T &&what) {
 
         if (where > max_id) {
-            throw std::runtime_error(
-                    "Attempting to push_back element with id: " + std::to_string(where) + " but " + std::to_string(
-                            max_id) +
-                    " is the max id supported by the set!\n");
+            throw std::runtime_error("Attempting to push_back element with id: " + std::to_string(where) + " but " +
+                                     std::to_string(max_id) + " is the max id supported by the set!\n");
         }
         if (contains(where))
-            throw std::runtime_error(
-                    "Attempting to push_back element with id: " + std::to_string(where) +
-                    " but it's already in the vector!");
+            throw std::runtime_error("Attempting to push_back element with id: " + std::to_string(where) +
+                                     " but it's already in the vector!");
         dense.push_back(std::make_pair(what, where));
         sparse[where] = currentSize + 1;
         currentSize++;
     }
+
     bool contains(sparse_type id) {
         if (id > max_id) return false;
         return (sparse[id] != 0);
     }
 
     std::optional<T> ifContainsGet(sparse_type id) {
-        if (id > max_id)  return {};
-        if (sparse[id] == 0)  return {};
+        if (id > max_id) return {};
+        if (sparse[id] == 0) return {};
         return {dense[sparse[id] - 1].first};
 
     }
@@ -119,12 +145,14 @@ public:
         dense.pop_back();
         currentSize--;
     }
+
     void ifContainsRemove(sparse_type id) {
-        if (id > max_id)  return;
-        if (sparse[id] == 0)  return;
-        remove (id);
+        if (id > max_id) return;
+        if (sparse[id] == 0) return;
+        remove(id);
 
     }
+
     void shrink_to_fit() {
         dense.shrink_to_fit();
     }
@@ -144,6 +172,7 @@ public:
     }
 
     iterator begin() { return iterator(dense.begin()); }
+
     iterator end() { return iterator(dense.begin() + currentSize); }
 
     size_t size() {
@@ -173,70 +202,67 @@ public:
             } else break;
         }
     }
-    void sortIntoPlace(sparse_type &id, std::function<bool(const T&, const T&)> pred)
-    {
+
+    void sortIntoPlace(sparse_type &id, std::function<bool(const T &, const T &)> pred) {
 
     }
-    void insertSorted(const sparse_type &where, T &&what, std::function<bool(const T&, const T&)> pred) {
-        push_back(where, std::forward<T>
-                (what)); // what is at sparse[where]-1
-        for(int i = currentSize-2; i>=0; i--)
-        {
-            if(!pred(what,dense[i].first)) swap(where,dense[i].second);
+
+    void insertSorted(const sparse_type &where, T &&what, std::function<bool(const T &, const T &)> pred) {
+        push_back(where, std::forward<T>(what)); // what is at sparse[where]-1
+        for (int i = currentSize - 2; i >= 0; i--) {
+            if (!pred(what, dense[i].first)) swap(where, dense[i].second);
             else break;
         }
     }
-    T& operator[](sparse_type i) {
+
+    T &operator[](sparse_type i) {
         return get(i);
     }
-  /*  void sort(std::function<bool(const T&, const T&)> pred) {
-        int lim = currentSize;
-        bool done = false;
 
-        while (!done) {
-            done = true;
-            for (int i = 1; i < lim; i++) {
-                if (pred(dense[i - 1].first, dense[i].first)) {
-                    swap(dense[i - 1].second, dense[i].second);
-                    done = false;
-                }
-            }
-            lim -= 1;
+    /*  void sort(std::function<bool(const T&, const T&)> pred) {
+          int lim = currentSize;
+          bool done = false;
+
+          while (!done) {
+              done = true;
+              for (int i = 1; i < lim; i++) {
+                  if (pred(dense[i - 1].first, dense[i].first)) {
+                      swap(dense[i - 1].second, dense[i].second);
+                      done = false;
+                  }
+              }
+              lim -= 1;
+          }
+      }*/
+    template<typename... Args>
+    void emplace_back(const sparse_type &where, Args &&... args) {
+        if (where > max_id) {
+            throw std::runtime_error("Attempting to emplace_back element with id: " + std::to_string(where) + " but " +
+                                     std::to_string(max_id) + " is the max id supported by the set!\n");
         }
-    }*/
-  template<typename... Args>
-  void emplace_back(const sparse_type& where, Args&&... args) {
-      if (where > max_id) {
-          throw std::runtime_error(
-                  "Attempting to emplace_back element with id: " + std::to_string(where) +
-                  " but " + std::to_string(max_id) + " is the max id supported by the set!\n");
-      }
 
-      if (contains(where)) {
-          throw std::runtime_error(
-                  "Attempting to emplace_back element with id: " + std::to_string(where) +
-                  " but it's already in the vector!");
-      }
+        if (contains(where)) {
+            throw std::runtime_error("Attempting to emplace_back element with id: " + std::to_string(where) +
+                                     " but it's already in the vector!");
+        }
 
-      // Constructs value_type in-place using Args... args
-      dense.emplace_back(std::piecewise_construct,
-                         std::forward_as_tuple(std::forward<Args>(args)...),
-                         std::forward_as_tuple(where));
-      sparse[where] = currentSize + 1;
-      currentSize++;
-  }
+        // Constructs value_type in-place using Args... args
+        dense.emplace_back(std::piecewise_construct, std::forward_as_tuple(std::forward<Args>(args)...),
+                           std::forward_as_tuple(where));
+        sparse[where] = currentSize + 1;
+        currentSize++;
+    }
 
-  void sort(std::function<bool(const T&, const T&)> pred) {
+    void sort(std::function<bool(const T &, const T &)> pred) {
 
-      //std::ranges::sort(begin(), end(), pred);
-      std::sort(dense.begin(), dense.end(),
-                [&](const auto &a, const auto &b) {
-                    return pred(a.first, b.first);
-                });
-      // Update sparse
-      for (sparse_type i = 0; i < currentSize; ++i) {
-          sparse[dense[i].second] = i + 1;
-      }
-  }
+        //std::ranges::sort(begin(), end(), pred);
+        std::sort(dense.begin(), dense.end(), [&](const auto &a, const auto &b) {
+            return pred(a.first, b.first);
+        });
+        // Update sparse
+        for (sparse_type i = 0; i < currentSize; ++i) {
+            sparse[dense[i].second] = i + 1;
+        }
+    }
 };
 

@@ -43,7 +43,7 @@ void Generator::makeEntrance(Room &r) {
     // Remove all rooms that cant get here!
 
 
-    level->entrance=midpoint;
+    level->entrance = midpoint;
 
 }
 
@@ -58,7 +58,7 @@ void Generator::makeExit(Room &r) {
         tpos->what = 't';
         tpos->type = tile_types::brazier;
     }
-    level->exit=midpoint;
+    level->exit = midpoint;
 }
 
 
@@ -349,11 +349,11 @@ void decorate(Room &room) {
         // "top" and bottom
         coordTuple roomOrigin = {room.posx, room.posy};
         for (int dx = 0; dx < room.width / 2; dx++) {
-            coordTuple currentTilel = {roomOrigin.x+dx, roomOrigin.y };
-            coordTuple currentTilemirrorl = {roomOrigin.x +room.width-1-dx,roomOrigin.y};
+            coordTuple currentTilel = {roomOrigin.x + dx, roomOrigin.y};
+            coordTuple currentTilemirrorl = {roomOrigin.x + room.width - 1 - dx, roomOrigin.y};
 
-            coordTuple currentTiler = {roomOrigin.x + dx, roomOrigin.y + room.height-1};
-            coordTuple currentTilemirrorr = {roomOrigin.x + room.width - 1-dx,  roomOrigin.y + room.height-1};
+            coordTuple currentTiler = {roomOrigin.x + dx, roomOrigin.y + room.height - 1};
+            coordTuple currentTilemirrorr = {roomOrigin.x + room.width - 1 - dx, roomOrigin.y + room.height - 1};
 
             if (dx % 2 != offset) continue;
 
@@ -468,41 +468,38 @@ std::vector<Room> Generator::generate() {
     makeEntrance(entroom);
     std::vector<std::thread> threads;
 
-    std::unordered_map<coordTuple,std::promise<size_t>> distances_p;
-    std::unordered_map<coordTuple,std::future<size_t>> distances_f;
-    std::unordered_map<coordTuple,size_t> distances;
+    std::unordered_map<coordTuple, std::promise<size_t>> distances_p;
+    std::unordered_map<coordTuple, std::future<size_t>> distances_f;
+    std::unordered_map<coordTuple, size_t> distances;
 
-    for(const auto &r:rooms)
-   {
-       distances_p[{r.posx,r.posy}] = std::promise<size_t>();
-       distances_f[{r.posx,r.posy}] = (distances_p[{r.posx,r.posy}].get_future());
-   }
-
-    for(auto &room : rooms)
-    {
-         threads.emplace_back([entroom] (Room r, std::promise<size_t> &&prom) { prom.set_value (astar_pathfind(
-                {entroom.posx + (entroom.width / 2),
-                 entroom.posy + (entroom.height / 2)},
-                {r.posx + (r.width / 2), r.posy + (r.height / 2)}).size());
-        },room,std::move(distances_p[{room.posx,room.posy}]));
+    for (const auto &r: rooms) {
+        distances_p[{r.posx, r.posy}] = std::promise<size_t>();
+        distances_f[{r.posx, r.posy}] = (distances_p[{r.posx, r.posy}].get_future());
     }
 
-    for(auto &room : rooms)
-    {
-        distances[{room.posx,room.posy}]=distances_f[{room.posx,room.posy}].get();
+    for (auto &room: rooms) {
+        threads.emplace_back([entroom](Room r, std::promise<size_t> &&prom) {
+            prom.set_value(astar_pathfind(
+                    {entroom.posx + (entroom.width / 2),
+                     entroom.posy + (entroom.height / 2)},
+                    {r.posx + (r.width / 2), r.posy + (r.height / 2)}, taxicabDistance).size());
+        }, room, std::move(distances_p[{room.posx, room.posy}]));
     }
 
-    for(auto &t : threads)
-    {
+    for (auto &room: rooms) {
+        distances[{room.posx, room.posy}] = distances_f[{room.posx, room.posy}].get();
+    }
+
+    for (auto &t: threads) {
         t.join();
     }
 
 
     auto invalid_rooms = std::ranges::remove_if(rooms, [](const size_t &x) {
-                                                    return x==0;
+                                                    return x == 0;
                                                 },
                                                 [&distances](const Room &r) {
-                                                    return distances[{r.posx,r.posy}];
+                                                    return distances[{r.posx, r.posy}];
                                                 });
 
     for (auto &invalid_room: invalid_rooms) {
@@ -514,23 +511,26 @@ std::vector<Room> Generator::generate() {
     }
 
     rooms.erase(invalid_rooms.begin(), invalid_rooms.end());
-
+    if (rooms.size() < min_room_count) {
+        rooms.clear();
+        delete _regions;
+        _regions = nullptr;
+        return generate();
+    }
 
     auto extroom = std::ranges::max_element(rooms, std::ranges::less{},
                                             [&distances](auto const &r) {
-                                                return distances[{r.posx,r.posy}];
+                                                return distances[{r.posx, r.posy}];
                                             });
-
 
 
     makeExit(*extroom);
 
     threads.clear();
     for (auto &room: rooms) {
-        threads.emplace_back(decorate,std::ref(room));
+        threads.emplace_back(decorate, std::ref(room));
     }
-    for(auto &t : threads)
-    {
+    for (auto &t: threads) {
         t.join();
     }
     return rooms;

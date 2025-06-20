@@ -57,8 +57,8 @@ struct Shadow {
 /// Creates a shadow that corresponds to the projected
 /// silhouette of the tile at row,col
 Shadow projectTile(int row, int col) {
-    double topLeft = 1.*col /( (1.*row + 2.));
-    double bottomRight = (1.*col + 1.) /( (1.*row + 1.));
+    double topLeft = 1. * col / ((1. * row + 2.));
+    double bottomRight = (1. * col + 1.) / ((1. * row + 1.));
     return {topLeft, bottomRight};
 }
 
@@ -87,15 +87,16 @@ class ShadowLine {
     std::list<Shadow> shadows;
 
 
-
 public:
     bool isFullShadow() {
         if (shadows.size() != 1) return false;
         return shadows.front().start == 0 && shadows.front().end == 1;
     }
+
     bool isInShadow(Shadow projection) {
 
-        if (std::ranges::any_of(shadows.begin(), shadows.end(),[&projection](Shadow &s) { return s.contains(projection); }))
+        if (std::ranges::any_of(shadows.begin(), shadows.end(),
+                                [&projection](Shadow &s) { return s.contains(projection); }))
             return true;
         return false;
     }
@@ -107,14 +108,14 @@ public:
         }
         // The new shadow is going here. See if it overlaps the
         // previous or next.
-        std::optional<Shadow*> overlappingPrevious;
+        std::optional<Shadow *> overlappingPrevious;
         if (it != shadows.begin()) {
             if (std::prev(it)->end > shadow.start) {
                 overlappingPrevious = &*std::prev(it);
             }
         }
 
-        std::optional<Shadow*> overlappingNext;
+        std::optional<Shadow *> overlappingNext;
         if (it != shadows.end())
             if (it->start < shadow.end) {
                 overlappingNext = &*it;
@@ -143,32 +144,29 @@ public:
 };
 
 void computeOctant(coordTuple origin, const std::function<bool(coordTuple)> &is_blocking,
-                          const std::function<void(coordTuple)> &mark_visible, int octant) {
-ShadowLine line;
-bool fullshadow = false;
-auto level = Level::getInstance();
-for(int row = 1 ;;row++)
-{
-    auto pos = origin + transformOctant(row,0,octant);
-    if(level->outOfBounds(pos)) break;
-    for(int col = 0; col <= row; col++)
-    {
-        pos = origin + transformOctant(row,col,octant);
-        if(level->outOfBounds(pos)) break;
-        if(!fullshadow)
-        {
-            Shadow projection = projectTile(row,col);
-            bool visible = !line.isInShadow(projection);
-            if(visible) {
-                setVisible(pos);
-                if (is_blocking(pos)) {
-                    line.add(projection);
-                    fullshadow = line.isFullShadow();
+                   const std::function<void(coordTuple)> &mark_visible, int octant) {
+    ShadowLine line;
+    bool fullshadow = false;
+    auto level = Level::getInstance();
+    for (int row = 1;; row++) {
+        auto pos = origin + transformOctant(row, 0, octant);
+        if (level->outOfBounds(pos)) break;
+        for (int col = 0; col <= row; col++) {
+            pos = origin + transformOctant(row, col, octant);
+            if (level->outOfBounds(pos)) break;
+            if (!fullshadow) {
+                Shadow projection = projectTile(row, col);
+                bool visible = !line.isInShadow(projection);
+                if (visible) {
+                    setVisible(pos);
+                    if (is_blocking(pos)) {
+                        line.add(projection);
+                        fullshadow = line.isFullShadow();
+                    }
                 }
             }
         }
     }
-}
 }
 
 void Level::computeFov(coordTuple origin, const std::function<bool(coordTuple)> &is_blocking,
@@ -179,20 +177,18 @@ void Level::computeFov(coordTuple origin, const std::function<bool(coordTuple)> 
         tiles[i].make_nonvisible();
     }
     mark_visible(origin);
-std::vector<std::thread> t;
-    for (int i = 0; i < 8; i+=2) {
-        t.emplace_back(computeOctant,origin, std::ref(is_blocking), std::ref(mark_visible), i);
+    std::vector<std::thread> t;
+    for (int i = 0; i < 8; i += 2) {
+        t.emplace_back(computeOctant, origin, std::ref(is_blocking), std::ref(mark_visible), i);
     }
-    for(auto &th : t)
-    {
+    for (auto &th: t) {
         th.join();
     }
     t.clear();
-    for (int i = 1; i < 8; i+=2) {
-        t.emplace_back(computeOctant,origin, std::ref(is_blocking), std::ref(mark_visible), i);
+    for (int i = 1; i < 8; i += 2) {
+        t.emplace_back(computeOctant, origin, std::ref(is_blocking), std::ref(mark_visible), i);
     }
-    for(auto &th : t)
-    {
+    for (auto &th: t) {
         th.join();
     }
 }
@@ -209,7 +205,7 @@ void Level::reset() {
     tiles = nullptr;
 }
 
-void Level::generate( int cols,int rows) {
+void Level::generate(int cols, int rows) {
     std::scoped_lock lock(Level::getInstance()->fovmutex);
     height = rows;
     width = cols;
@@ -229,7 +225,7 @@ Tile *Level::at(coordTuple pos) {
 }
 
 bool Level::outOfBounds(coordTuple pos) {
-    return(pos.x<0 or pos.y<0 or pos.x>=width or pos.y >= height);
+    return (pos.x < 0 or pos.y < 0 or pos.x >= width or pos.y >= height);
 }
 
 

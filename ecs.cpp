@@ -14,15 +14,18 @@ std::shared_ptr<Entity> Registry::AddEntity() {
 }
 
 Registry *Registry::getInstance() {
-if(instance== nullptr)
-{
-    instance = new Registry();
-}
-return instance;
+    if (instance == nullptr) {
+        instance = new Registry();
+    }
+    return instance;
 }
 
-Registry* Registry::instance = nullptr;
+Registry *Registry::instance = nullptr;
 
 Registry::System::System(Registry *ptr) : reg(ptr) {
 
 }
+
+std::vector<Registry::System *> Registry::systems;
+sparse_vector<std::shared_ptr<Entity>> Registry::entities;
+entity_id_type Registry::entity_count = 0;
