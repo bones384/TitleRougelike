@@ -19,7 +19,7 @@ void Player::init() {
         player_entity = id;
         player_id = id->id;
         id->entity_type = entity_types::player;
-        id->sprite = entity_sprites::player;
+        id->sprite_type = entity_sprites::player;
         reg->Add<ActorComponent>(Player::player_id, 5, doPlayerTurn);
         player_actor = reg->getComponentDataArray<ActorComponent>()->get(player_id);
         ActorSystem::getInstance()->wakeEntity(Player::player_id);

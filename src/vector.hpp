@@ -3,10 +3,14 @@
 //
 #pragma once
 #include <cmath>
-    struct coordTuple
+#include <SFML/System/Vector2.hpp>
+#include "constants.hpp"
+
+struct coordTuple
     {
         int x; int y;
     public:
+        operator sf::Vector2i() const {return {x,y};}
         coordTuple(int x, int y) : x(x), y(y){
 
         }
@@ -15,9 +19,15 @@
         inline coordTuple operator+ (const coordTuple &rhs) const  { coordTuple res(0, 0); res.x= x + rhs.x; res.y= y + rhs.y; return res; }
     };
 
-enum class tile_types
+enum class tile_types : int
 {
-    stair_up,stair_down,wall,door_ver,door_hor,brazier,surface
+    stair_up = TEXTURE_STAIR_UP,
+    stair_down= TEXTURE_STAIR_DOWN,
+    wall= TEXTURE_WALL,
+    door_ver= TEXTURE_DOOR_VERT,
+    door_hor= TEXTURE_DOOR_HOR,
+    brazier= TEXTURE_SCONCE,
+    surface= TEXTURE_FLOOR
 };
 // enum for room type/different decorate functions per room?
 struct Room {

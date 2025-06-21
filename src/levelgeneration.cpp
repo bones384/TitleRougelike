@@ -462,7 +462,7 @@ std::vector<Room> Generator::generate() {
             level->at({x, y})->what = '#';
             level->at({x, y})->blocks_walking = true;
             level->at({x, y})->blocks_light = true;
-
+            level->at({x, y})->type=tile_types::wall;
             _regions[y * level->width + x] = -1;
 
         }

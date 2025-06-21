@@ -14,6 +14,8 @@
 #include "vector.hpp"
 #include "sparse.hpp"
 #include "levelgeneration.hpp"
+#include "rendering.hpp"
+
 class Generator;
 class Entity;
 
@@ -24,12 +26,14 @@ struct Tile {
     bool discovered = false;
     // Will hold drawable for the tile?
     char what = '.';
+    std::shared_ptr<AtlasDrawable> sprite;
     tile_types type;
 
     bool generated = false; // is it floor tile
     bool connector = false; // is it a connector
     coordTuple position;
 
+    void update();
 
     void make_visible();
 

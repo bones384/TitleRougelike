@@ -18,7 +18,7 @@ std::shared_ptr<Entity> EnemyFactory::spawn(const std::string &name, const coord
     reg->Add<ActorComponent>(entity, bp.energy_per_turn, bp.brain)->Add<CombatComponent>(entity, bp.max_health, bp.damage, bp.defense, bp.evasion, bp.onDeath);
 
     entity->entity_type = bp.type;
-    entity->sprite = bp.sprite;
+    entity->sprite_type = bp.sprite;
     entity->setDiscoveredFunction(bp.onDiscovered)->putOnTile(pos);
 
     return entity;

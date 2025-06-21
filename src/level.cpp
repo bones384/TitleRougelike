@@ -32,6 +32,14 @@ Tile::Tile() : position(0, 0) {
     entities_on_tile.reserve(1);
 }
 
+void Tile::update() {
+    if(type==tile_types::brazier)
+    {
+        sprite = std::make_shared<AnimatedDrawable>(AnimatedDrawable((int)type,4));
+    }
+    else sprite = std::make_shared<AtlasDrawable>(AtlasDrawable((int)type));
+}
+
 Level *Level::instance = nullptr;
 
 Level *Level::getInstance() {

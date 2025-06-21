@@ -1,0 +1,161 @@
+TextColor         = rgb(190, 190, 190);
+TextColorHover    = rgb(250, 250, 250);
+TextColorDisabled = rgb(125, 125, 125);
+SelectedTextColor = White;
+BorderColor       = Black;
+BackgroundColor   = rgb(80,  80,  80);
+BackgroundColorHover = rgb(100, 100, 100);
+SelectedBackgroundColor = rgb(10, 110, 255);
+SelectedBackgroundColorHover = rgb(30, 150, 255);
+
+Button {
+    Texture         = "Black.png" Part(125, 70, 45, 50) Middle(10, 0) Smooth;
+    TextureHover    = "Black.png" Part(1, 171, 45, 50) Middle(10, 0) Smooth;
+    TextureDown     = "Black.png" Part(63, 104, 45, 50) Middle(10, 0) Smooth;
+    TextureFocused  = "Black.png" Part(1, 119, 45, 50) Middle(10, 0) Smooth;
+}
+
+ChatBox {
+    TextureBackground = "Black.png" Part(172, 85, 48, 48) Middle(16) Smooth;
+    Padding           = (3, 3, 3, 3);
+}
+
+CheckBox {
+    TextureUnchecked        = "Black.png" Part(69, 213, 32, 32) Smooth;
+    TextureChecked          = "Black.png" Part(1, 223, 32, 32) Smooth;
+    TextureUncheckedHover   = "Black.png" Part(103, 213, 32, 32) Smooth;
+    TextureCheckedHover     = "Black.png" Part(48, 179, 32, 32) Smooth;
+    TextureUncheckedFocused = "Black.png" Part(82, 179, 32, 32) Smooth;
+    TextureCheckedFocused   = "Black.png" Part(35, 223, 32, 32) Smooth;
+}
+
+ChildWindow {
+    TextureTitleBar        = "Black.png" Part(93, 43, 75, 25) Middle(25, 0) Smooth;
+    Borders                = (1, 1, 1, 1);
+    DistanceToSide         = 5;
+    PaddingBetweenButtons  = 2;
+    ShowTextOnTitleButtons = false;
+    CloseButton = {
+        Texture       = "Black.png" Part(92, 156, 15, 15) Smooth;
+        TextureHover  = "Black.png" Part(164, 161, 15, 15) Smooth;
+        TextureDown   = "Black.png" Part(164, 144, 15, 15) Smooth;
+    };
+    MaximizeButton = {
+        Texture       = "Black.png" Part(171, 237, 15, 15) Smooth;
+        TextureHover  = "Black.png" Part(244, 151, 15, 15) Smooth;
+        TextureDown   = "Black.png" Part(188, 237, 15, 15) Smooth;
+    };
+    MinimizeButton = {
+        Texture       = "Black.png" Part(247, 1, 15, 15) Smooth;
+        TextureHover  = "Black.png" Part(247, 35, 15, 15) Smooth;
+        TextureDown   = "Black.png" Part(247, 18, 15, 15) Smooth;
+    };
+}
+
+ComboBox {
+    TextureBackground = "Black.png" Part(172, 85, 48, 48) Middle(16) Smooth;
+    TextureArrow      = "Black.png" Part(116, 179, 32, 32) Smooth;
+    TextureArrowHover = "Black.png" Part(137, 213, 32, 32) Smooth;
+    Padding           = (3, 3, 3, 3);
+}
+
+ContextMenu {
+    TextureItemBackground         = "Black.png" Part(92, 173, 8, 4) Middle(2, 0, 4, 2) NoSmooth;
+    TextureSelectedItemBackground = "Black.png" Part(172, 135, 8, 6) Middle(2, 2) NoSmooth;
+    DistanceToSide                = 5;
+}
+
+EditBox {
+    Texture        = "Black.png" Part(185, 1, 60, 40) Middle(15, 0) Smooth;
+    TextureHover   = "Black.png" Part(1, 43, 60, 40) Middle(15, 0) Smooth;
+    TextureFocused = "Black.png" Part(185, 43, 60, 40) Middle(15, 0) Smooth;
+
+    DefaultTextColor = rgb(120, 120, 120);
+    CaretColor       = rgb(110, 110, 255);
+    Padding          = (6, 4, 6, 4);
+}
+
+Knob {
+    Borders = (2, 2, 2, 2);
+}
+
+ListBox {
+    TextureBackground = "Black.png" Part(172, 85, 48, 48) Middle(16) Smooth;
+    Padding           = (3, 3, 3, 3);
+}
+
+ListView {
+    HeaderBackgroundColor = rgb( 95,  95,  95);
+    HeaderTextColor       = rgb(210, 210, 210);
+    Borders               = (1, 1, 1, 1);
+}
+
+MenuBar {
+    TextureBackground             = "Black.png" Part(205, 247, 8, 6) Middle(2, 2) NoSmooth;
+    TextureItemBackground         = "Black.png" Part(92, 173, 8, 4) Middle(2, 0, 4, 2) NoSmooth;
+    TextureSelectedItemBackground = "Black.png" Part(172, 135, 8, 6) Middle(2, 2) NoSmooth;
+    DistanceToSide                = 5;
+}
+
+ProgressBar {
+    TextureBackground = "Black.png" Part(1, 1, 90, 40) Middle(20, 0) Smooth;
+    TextureFill       = "Black.png" Part(93, 1, 90, 40) Middle(16, 0) Smooth;
+    TextColorFilled   = rgb(250, 250, 250);
+}
+
+RadioButton {
+    TextureUnchecked        = "Black.png" Part(218, 179, 32, 32) Smooth;
+    TextureChecked          = "Black.png" Part(150, 179, 32, 32) Smooth;
+    TextureUncheckedHover   = "Black.png" Part(218, 213, 32, 32) Smooth;
+    TextureCheckedHover     = "Black.png" Part(184, 169, 32, 32) Smooth;
+    TextureUncheckedFocused = "Black.png" Part(184, 203, 32, 32) Smooth;
+    TextureCheckedFocused   = "Black.png" Part(184, 135, 32, 32) Smooth;
+}
+
+Scrollbar {
+    TextureTrack          = "Black.png" Part(244, 107, 20, 20) Smooth;
+    TextureTrackHover     = "Black.png" Part(244, 129, 20, 20) Smooth;
+    TextureThumb          = "Black.png" Part(142, 144, 20, 20) Smooth;
+    TextureThumbHover     = "Black.png" Part(244, 85, 20, 20) Smooth;
+    TextureArrowUp        = "Black.png" Part(70, 156, 20, 20) Middle(0, 0, 20, 19) Smooth;
+    TextureArrowUpHover   = "Black.png" Part(63, 43, 20, 20) Middle(0, 0, 20, 19) Smooth;
+    TextureArrowDown      = "Black.png" Part(150, 122, 20, 20) Middle(0, 1, 20, 19) Smooth;
+    TextureArrowDownHover = "Black.png" Part(48, 156, 20, 20) Middle(0, 1, 20, 19) Smooth;
+}
+
+Slider {
+    TextureTrack      = "Black.png" Part(222, 85, 20, 45) Middle(0, 15) Smooth;
+    TextureTrackHover = "Black.png" Part(222, 132, 20, 45) Middle(0, 15) Smooth;
+    TextureThumb      = "Black.png" Part(110, 135, 30, 30) Smooth;
+}
+
+SpinButton {
+    TextureArrowUp        = "Black.png" Part(70, 156, 20, 20) Middle(0, 0, 20, 19) Smooth;
+    TextureArrowUpHover   = "Black.png" Part(63, 43, 20, 20) Middle(0, 0, 20, 19) Smooth;
+    TextureArrowDown      = "Black.png" Part(150, 122, 20, 20) Middle(0, 1, 20, 19) Smooth;
+    TextureArrowDownHover = "Black.png" Part(48, 156, 20, 20) Middle(0, 1, 20, 19) Smooth;
+    BorderBetweenArrows    = 0;
+}
+
+Tabs {
+    TextureTab         = "Black.png" Part(63, 70, 60, 32) Middle(16, 0) Smooth;
+    TextureSelectedTab = "Black.png" Part(1, 85, 60, 32) Middle(16, 0) Smooth;
+    DistanceToSide     = 8;
+}
+
+TextArea {
+    TextureBackground = "Black.png" Part(172, 85, 48, 48) Middle(16) Smooth;
+    CaretColor        = rgb(110, 110, 255);
+    Padding           = (3, 3, 3, 3);
+}
+
+ToolTip {
+    BackgroundColor = rgb(80, 80, 80);
+    Borders         = (1, 1, 1, 1);
+    Padding         = (2, 2, 2, 2);
+}
+
+ToggleButton {
+    Texture     = "Black.png" Part(125, 70, 45, 50) Middle(10, 0) Smooth;
+    TextureDown = "Black.png" Part(63, 104, 45, 50) Middle(10, 0) Smooth;
+}

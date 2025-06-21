@@ -10,13 +10,13 @@
 #include <queue>
 #include <set>
 #include "ecs.hpp"
-
+#include "constants.hpp"
 using energy_type = int;
 
 
 // Always insert-sorted actors!
 
-extern const int action_cost;
+extern const int ACTION_COST;
 
 class ActorComponent;
 
@@ -85,7 +85,7 @@ struct ActorComponent : public Component {
     }
 
     bool canAct() {
-        return energy_count >= action_cost;
+        return energy_count >= ACTION_COST;
     }
 
     void grantEnergy() {
@@ -93,7 +93,7 @@ struct ActorComponent : public Component {
     }
 
     void takeEnergy() {
-        energy_count -= action_cost;
+        energy_count -= ACTION_COST;
     }
 
     void takeEnergy(int n) {
