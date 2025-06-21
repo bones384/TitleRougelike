@@ -50,7 +50,7 @@ bool isBlocking(coordTuple pos);
 //Holds tiles and other level-specific data. reset between floors.
 class Level {
 
-    Tile *tiles;
+    Tile *tiles = nullptr;
 
     Level() {};
 

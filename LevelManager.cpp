@@ -3,6 +3,7 @@
 //
 
 #include "LevelManager.hpp"
+#include "save.hpp"
 
 LevelManager *LevelManager::instance = nullptr;
 
@@ -21,6 +22,32 @@ void LevelManager::next_stage() {
             Registry::getInstance()->removeEntity(ent->id);
         }
     }
+
+    //Create and save new save
+    auto player = Player::getInstance();
+
+    auto player_combat = Registry::getInstance()->getComponentDataArray<CombatComponent>()->get(Player::player_id);
+    std::stringstream sd;
+    sd<<RNG::getInstance()->generator;
+    std::array<uint32_t, 625> state{0};
+    for (size_t i = 0; i < 625; i++) {
+        sd >> state[i];
+    }
+    Save save{
+            .SEED = state,
+            .HP = player_combat->health,
+            .MAX_HP = player_combat->max_health,
+            .MIN_DMG = player_combat->min_dmg,
+            .MAX_DMG = player_combat->max_dmg,
+            .DEFENSE = player_combat->defense,
+            .EVASION = player_combat->evasion,
+            .XP = player->xp,
+            .LEVEL = player ->level,
+            .SAVE_STAGE_NO = stage,
+            .SCORE = player->score
+    };
+    save.serialize();
+    Save d = Save::deserialize();
     Player::getInstance()->score += 1000;
 
     if(stage==stages.size())
@@ -32,6 +59,7 @@ void LevelManager::next_stage() {
     }
     level->reset();
     auto st = stages[stage];
+
     level->generate(st.dimensions.second, st.dimensions.first, getGenFromStage(st));
     Player::getInstance()->player_pos = level->entrance;
     stage++;

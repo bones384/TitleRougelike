@@ -5,6 +5,7 @@
 #include <algorithm>
 #include "astar.hpp"
 
+//TODO: Make it single threaded, its not worth the effort
 
 std::vector<coordTuple> getNeighbours(coordTuple &pos) {
     auto level = Level::getInstance();
@@ -174,11 +175,11 @@ bool operator<(const Node &lhs, const Node &rhs) {//We need to overload "<" to p
     return lhs.fCost < rhs.fCost;
 }
 
-bool Node::operator==(coordTuple &other) const {
+bool Node::operator==(const coordTuple &other) const {
     return pos == other;
 }
 
-bool Node::operator==(Node &other) const {
+bool Node::operator==(const Node &other) const {
     return pos == other.pos;
 }
 
@@ -208,10 +209,6 @@ Node &Node::operator=(const Node &other) {
 }
 
 
-std::size_t coordHash::operator()(const coordTuple &v) const {
-    return std::hash<int>()(v.x) ^ std::hash<int>()(v.y) << 1;
-    //return std::hash<T1>{}(v.first) ^ hash<T2>{}(v.second) << 1;    //same as above
-}
 
 std::size_t std::hash<coordTuple>::operator()(const coordTuple &v) const {
     return std::hash<int>()(v.x) ^ std::hash<int>()(v.y) << 1;

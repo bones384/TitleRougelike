@@ -199,10 +199,11 @@ void Level::reset() {
     width = -1;
     discovered_tiles.clear();
     visible_tiles.clear();
-    if (tiles == nullptr) {
-        throw std::runtime_error("Resetting emptied Level!");
+    if (tiles != nullptr) {
+        delete [] tiles;
+        tiles = nullptr;
     }
-    tiles = nullptr;
+
 }
 
 void Level::generate(int cols, int rows, Generator g) {

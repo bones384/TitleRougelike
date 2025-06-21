@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.30)
 project(sparseset)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_CXX_STANDARD 20)
-
 add_executable(sparseset main.cpp
         ecs.hpp
         level.hpp
@@ -27,7 +27,8 @@ add_executable(sparseset main.cpp
         player.cpp
         enemy.cpp
         LevelManager.cpp
-        LevelManager.hpp)
+        LevelManager.hpp
+        enemy_types.cpp)
 
 #target_compile_options(sparseset PRIVATE -fsanitize=address -fsanitize-recover=address -fno-omit-frame-pointer)
 #target_link_directories(sparseset PRIVATE "C:/Users/mkowa/CLionProjects/sparseset/cmake-build-release")

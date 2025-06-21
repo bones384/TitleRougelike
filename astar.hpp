@@ -10,10 +10,6 @@
 #include <unordered_set>
 #include <optional>
 
-struct coordHash
-{
-    std::size_t operator() (const coordTuple &v) const;
-};
 
 template <>
 struct std::hash<coordTuple>
@@ -42,8 +38,8 @@ struct Node
     //Node(coordTuple tile);
     Node();
     Node(Node const &other);
-    inline bool operator==(coordTuple &other) const;
-    inline bool operator==(Node &other) const;
+    inline bool operator==(const coordTuple &other) const;
+    inline bool operator==(const Node &other) const;
     Node& operator=(const Node &other);
 
 };
