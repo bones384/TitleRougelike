@@ -42,12 +42,11 @@ public:
     static void unload();
 
     void levelUp();
+
     void grantXP(int amt);
 
 
-
 };
-
 
 
 void doPlayerTurn(std::shared_ptr<ActorComponent> act);

@@ -265,7 +265,7 @@ void Generator::connectRegions() {
         graph[i] = std::set<int>();
     }
     while (!connectors.empty()) {
-        auto where = randomSizeTBetweenInclusive((connectors.size()) - 1);
+        auto where = randomBetweenInclusive<size_t>((connectors.size()) - 1);
         auto connector = connectors[where];
         addJunction(connector, connectorDir[connector]);
 // Check if done is:
@@ -283,9 +283,6 @@ void Generator::connectRegions() {
         }
         // erase duplicate connectors
         auto sd = std::remove_if(connectors.begin(), connectors.end(), [&](coordTuple pos) {
-            if (connector.y == 6 and pos.y == 6) {
-                std::cout << "a";
-            }
 
             if (euclideanDistance(connector, pos) <= 1) {
                 return true;
@@ -440,11 +437,14 @@ void addEnemyToRoom(const Room &room, const std::string &enemy_name) {
     int room_x = room.posx;
     int room_y = room.posy;
     coordTuple pos(-1, -1);
+    int tries = 10;
     while (true) {
-        int dx = randomSizeTBetweenInclusive(room.width - 1);
-        int dy = randomSizeTBetweenInclusive(room.height - 1);
+        int dx = randomBetweenInclusive<int>(room.width - 1);
+        int dy = randomBetweenInclusive<int>(room.height - 1);
         pos = {room_x + dx, room_y + dy};
         if (!Level::getInstance()->at(pos)->blocks_walking) break;
+        tries--;
+        if (tries == 0) return;
     }
     EnemyFactory::spawn(enemy_name, pos);
 }
@@ -462,7 +462,7 @@ std::vector<Room> Generator::generate() {
             level->at({x, y})->what = '#';
             level->at({x, y})->blocks_walking = true;
             level->at({x, y})->blocks_light = true;
-            level->at({x, y})->type=tile_types::wall;
+            level->at({x, y})->type = tile_types::wall;
             _regions[y * level->width + x] = -1;
 
         }
@@ -545,12 +545,12 @@ std::vector<Room> Generator::generate() {
 
     //threads.clear();
     for (auto &room: rooms) {
-       // threads.emplace_back(decorate, std::ref(room));
+        // threads.emplace_back(decorate, std::ref(room));
         decorate(room);
     }
-   // for (auto &t: threads) {
+    // for (auto &t: threads) {
     //    t.join();
-   // }
+    // }
 
     // If no room is exit/entrance, something broke.
     bool ent, ex;
@@ -574,13 +574,13 @@ std::vector<Room> Generator::generate() {
     while (enemy_points_remaining > 0) {
         //Pick random enemy
         auto it = EnemyFactory::map.begin();
-        std::advance(it, randomSizeTBetweenInclusive(enemy_type_count-1));
+        std::advance(it, randomBetweenInclusive<size_t>(enemy_type_count - 1));
         //Can it be afforded?
         if (it->second.cost <= enemy_points_remaining) {
             // If so, place in random room
             Room room{1, 1, 1, 1};
             while (true) {
-                room = rooms[randomSizeTBetweenInclusive(rooms.size()-1)];
+                room = rooms[randomBetweenInclusive<size_t>(rooms.size() - 1)];
                 if (!room.isEntrance) break;
             }
             addEnemyToRoom(room, it->first);

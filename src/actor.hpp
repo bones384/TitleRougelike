@@ -11,18 +11,11 @@
 #include <set>
 #include "ecs.hpp"
 #include "constants.hpp"
+
 using energy_type = int;
-
-
-// Always insert-sorted actors!
-
-extern const int ACTION_COST;
 
 class ActorComponent;
 
-bool sortbyenergy(const ActorComponent &a, const ActorComponent &b);
-
-//std::get<ComponentArray<TComponent>>(componentArrays)
 class ActorSystem : public Registry::System {
 private:
     struct compare {
@@ -34,7 +27,7 @@ private:
 
     static ActorSystem *instance;
 
-    ActorSystem(Registry *ptr) : Registry::System(ptr) {}
+    ActorSystem() : System() {}
 
     ActorSystem(ActorSystem &other) = delete;
 
@@ -63,17 +56,16 @@ public:
 
 struct ActorComponent : public Component {
     energy_type energy_count = 0;
-    energy_type energy_per_turn;
+    energy_type energy_per_turn = 0;
     std::function<void(std::shared_ptr<ActorComponent>)> action;
 
     bool awake = false;
 
     void wakeup() {
         if (!awake) {
-            // std::cout << "Im actor for entity " << id << "and i've awoken!";
             awake = true;
             energy_count = 0;
-            // function on wake up?}
+            //? Could implement function on wake up, like spawning a '!'?
         }
     }
 
@@ -112,6 +104,3 @@ struct ActorComponent : public Component {
 };
 
 
-template<>
-void Registry::Add<ActorComponent>(entity_id_type &entityId, energy_type energy_per_turn,
-                                   std::optional<std::function<void(entity_id_type &id)>> act);

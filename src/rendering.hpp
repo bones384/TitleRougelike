@@ -3,42 +3,35 @@
 //
 
 #pragma once
+
 #include "SFML/Graphics.hpp"
 #include <map>
 #include "constants.hpp"
-
-
+#include <iostream>
+#include <memory>
 
 template<typename T>
 inline bool isPowerOfTwo(T x) {
     return (x != 0) && ((x & (x - 1)) == 0);
 }
 
-class Drawable {
-public:
-        bool visible = false;
-    virtual void draw(sf::RenderTarget &rt) = 0;
-    virtual void draw(sf::RenderTarget &rt, sf::Shader &sh) = 0;
-};
 
-
-
-
-
-class TextureAtlas {
+class RenderVars {
     friend class AtlasDrawable;
 
     static std::map<size_t, sf::IntRect> m_atlasTexBounds;
 public:
-    static sf::Texture texture_atlas;
+    static std::unique_ptr<sf::Texture> texture_atlas;
 
     static void CreateAtlas(const std::filesystem::path &name, int res) {
-        texture_atlas = sf::Texture(name);
-        auto size = texture_atlas.getSize();
+        texture_atlas = std::make_unique<sf::Texture>(name);
+        auto size = texture_atlas->getSize();
         if (size.x != size.y)
-            throw std::runtime_error("Error building texture atlas: " + name.filename().string() + " is not a square image!");
+            throw std::runtime_error(
+                    "Error building texture atlas: " + name.filename().string() + " is not a square image!");
         if (!isPowerOfTwo(size.x))
-            throw std::runtime_error("Error building texture atlas: " + name.filename().string() + " dimensions are not a power of two!");
+            throw std::runtime_error("Error building texture atlas: " + name.filename().string() +
+                                     " dimensions are not a power of two!");
         if (size.x % res != 0)
             throw std::runtime_error("Error building texture atlas: " + name.filename().string() +
                                      " remainder when dividing atlas resolution by texture resolution!");
@@ -54,75 +47,94 @@ public:
         return m_atlasTexBounds.at(id);
     }
 
-    static sf::Shader shader;
+    static std::unique_ptr<sf::Shader> shader;
     static sf::Clock frameClock;
     static sf::Clock programClock;
 
+    static void Shutdown() {
+        RenderVars::texture_atlas.reset();
+        RenderVars::shader.reset();
+    }
 };
 
+class Drawable {
+public:
+    std::optional<sf::Sprite> sprite;
+
+    virtual void draw(sf::RenderTarget &rt) = 0;
+
+    virtual void draw(sf::RenderTarget &rt, sf::Shader &sh) = 0;
+
+    Drawable(sf::IntRect rec) {
+        sprite = sf::Sprite(*RenderVars::texture_atlas, rec);
+    }
+};
 
 
 class AtlasDrawable : public Drawable {
-    friend class TextureAtlas;
+    friend class RenderVars;
 
 public:
-    sf::Sprite sprite;
 
-    AtlasDrawable(int tex_id) : sprite(TextureAtlas::texture_atlas, TextureAtlas::getTexture(tex_id)) {}
+    AtlasDrawable(int tex_id) : Drawable(RenderVars::getTexture(tex_id)) {}
 
-    void draw(sf::RenderTarget &rt) override {
-        rt.draw(sprite);
+    virtual void draw(sf::RenderTarget &rt) override {
+        rt.draw(sprite.value());
     }
-    void draw(sf::RenderTarget &rt, sf::Shader &sh) override {
-        rt.draw(sprite,&sh);
+
+    virtual void draw(sf::RenderTarget &rt, sf::Shader &sh) override {
+        rt.draw(sprite.value(), &sh);
     }
 };
 
-class AnimatedDrawable : public AtlasDrawable
-{
-    friend class TextureAtlas;
+class AnimatedDrawable : public AtlasDrawable {
+    friend class RenderVars;
+
 public:
     int texcount = 0;
     sf::Clock clock;
     int tacc = 0;
     int texid_start = 0;
     int frame = 0;
-    AnimatedDrawable( int tex_id_start, int texcount) :texcount(texcount), AtlasDrawable(tex_id_start)
-    {
+
+    AnimatedDrawable(int tex_id_start, int texcount) : texcount(texcount), AtlasDrawable(tex_id_start) {
         texid_start = tex_id_start;
+        // std::cout<<"Drawable created!\n";
+        clock.restart();
     }
+
     void draw(sf::RenderTarget &rt) override {
         auto time = clock.restart();
         tacc += time.asMilliseconds();
-        while(tacc>MILLISECONDS_PER_ANIMATION_FRAME)
-        {
-            tacc -=MILLISECONDS_PER_ANIMATION_FRAME;
+        while (tacc > MILLISECONDS_PER_ANIMATION_FRAME) {
+            tacc -= MILLISECONDS_PER_ANIMATION_FRAME;
             frame++;
-            if(frame>texcount)
-                frame=0;
+            if (frame > texcount)
+                frame = 0;
         }
-        if(frame>=texcount)
-            frame=0;
-        sprite.setTextureRect(TextureAtlas::getTexture(texid_start+frame));
-        rt.draw(sprite);
+        if (frame >= texcount)
+            frame = 0;
+        sprite->setTextureRect(RenderVars::getTexture(texid_start + frame));
+        rt.draw(sprite.value());
 
     }
+
     void draw(sf::RenderTarget &rt, sf::Shader &sh) override {
         auto time = clock.restart();
         tacc += time.asMilliseconds();
-        while(tacc>MILLISECONDS_PER_ANIMATION_FRAME)
-        {
-            tacc -=MILLISECONDS_PER_ANIMATION_FRAME;
+        while (tacc > MILLISECONDS_PER_ANIMATION_FRAME) {
+            tacc -= MILLISECONDS_PER_ANIMATION_FRAME;
             frame++;
-            if(frame>=texcount)
-                frame=0;
+            if (frame > texcount)
+                frame = 0;
         }
-        if(frame>=texcount)
-            frame=0;
-        sprite.setTextureRect(TextureAtlas::getTexture(texid_start+frame));
-        rt.draw(sprite,&sh);
+        if (frame >= texcount)
+            frame = 0;
+        sprite->setTextureRect(RenderVars::getTexture(texid_start + frame));
+        rt.draw(sprite.value(), &sh);
     }
 };
+
 class Grid {
     //int dx, dy; // 1024, 1024
     int tile_size;
@@ -153,6 +165,7 @@ public:
 
     static Grid *getInstance();
 };
+
 class Layer : Drawable {
     //Drawables belong on layers, layers help order rendering.
     //Odering within a layer is: Right then down
@@ -166,39 +179,10 @@ public:
     void draw(sf::RenderTarget &rt) override {
         for (auto &x: layerDrawables) { x->draw(rt); }
     }
+
     void draw(sf::RenderTarget &rt, sf::Shader &sh) override {
-        for (auto &x: layerDrawables) { x->draw(rt,sh); }
+        for (auto &x: layerDrawables) { x->draw(rt, sh); }
     }
 };
-class PlayerSprite : public Drawable {
-    sf::Vector2i pos;
-    AtlasDrawable sprite;
-public:
-    void moveTo(sf::Vector2i new_pos) {
-        if (new_pos.x >= 0) pos.x = new_pos.x;
-        if (new_pos.y >= 0) pos.y = new_pos.y;
-    }
 
-    AtlasDrawable *getSprite() {
-        return &sprite;
-    }
-
-    sf::Vector2i getPos() {
-        return pos;
-    }
-
-    void draw(sf::RenderTarget &rt) {
-        sprite.sprite.setPosition(Grid::getInstance()->getPos(pos.x, pos.y));
-        sprite.draw(rt);
-    }
-    void draw(sf::RenderTarget &rt, sf::Shader &sh) override {
-        sprite.sprite.setPosition(Grid::getInstance()->getPos(pos.x, pos.y));
-        sprite.draw(rt,sh);
-    }
-
-    PlayerSprite(sf::Vector2i player_pos, int id) : pos(player_pos), sprite(id) {
-        sprite.sprite.setScale({TEXTURE_SCALE, TEXTURE_SCALE});
-        visible=true;
-    }
-};
 

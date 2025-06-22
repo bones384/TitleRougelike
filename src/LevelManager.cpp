@@ -28,7 +28,7 @@ void LevelManager::next_stage() {
 
     auto player_combat = Registry::getInstance()->getComponentDataArray<CombatComponent>()->get(Player::player_id);
     std::stringstream sd;
-    sd<<RNG::getInstance()->generator;
+    sd << RNG::getInstance()->generator;
     std::array<uint32_t, 625> state{0};
     for (size_t i = 0; i < 625; i++) {
         sd >> state[i];
@@ -42,19 +42,18 @@ void LevelManager::next_stage() {
             .DEFENSE = player_combat->defense,
             .EVASION = player_combat->evasion,
             .XP = player->xp,
-            .LEVEL = player ->level,
+            .LEVEL = player->level,
             .SAVE_STAGE_NO = stage,
             .SCORE = player->score
     };
     save.serialize();
-    Save d = Save::deserialize();
+    Save d = Save::load();
     Player::getInstance()->score += 1000;
 
-    if(stage==stages.size())
-    {
+    if (stage == stages.size()) {
         //Also game over!
-        Player::getInstance()->alive=false;
-        stage_complete=true;
+        Player::getInstance()->alive = false;
+        stage_complete = true;
         return;
     }
     level->reset();
@@ -62,8 +61,9 @@ void LevelManager::next_stage() {
 
     level->generate(st.dimensions.second, st.dimensions.first, getGenFromStage(st));
     Player::getInstance()->player_pos = level->entrance;
+    Registry::entities.get(Player::player_id)->position=player->player_pos;
     stage++;
-    stage_complete=false;
+    stage_complete = false;
 };
 
 Generator getGenFromStage(Stage &s) {
@@ -77,6 +77,7 @@ Generator getGenFromStage(Stage &s) {
     g.min_room_count = s.min_room_count;
     return g;
 }
+
 std::vector<Stage> LevelManager::stages{
         {
                 .dimensions = {27, 27},

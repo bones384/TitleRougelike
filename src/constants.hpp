@@ -2,6 +2,7 @@
 // Created by mkowa on 21.06.2025.
 //
 #include <string>
+
 #pragma once
 
 inline constexpr int ACTION_COST = 10;
@@ -23,9 +24,11 @@ inline constexpr std::string TGUI_THEME_NAME = "Black";
 inline constexpr int TEXTURE_PLAYER = 0;
 inline constexpr int TEXTURE_FLOOR = 1;
 inline constexpr int TEXTURE_TAX = 3;
+inline constexpr int TEXTURE_JOB = 4;
 inline constexpr int TEXTURE_CARROT = 6;
 inline constexpr int TEXTURE_BOX = 7;
 inline constexpr int TEXTURE_FISH = 8;
+
 inline constexpr int TEXTURE_SCONCE = 12;
 inline constexpr int TEXTURE_DOOR_HOR = 16;
 inline constexpr int TEXTURE_DOOR_VERT = 18;

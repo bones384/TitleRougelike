@@ -13,8 +13,8 @@ void Tile::make_visible() {
     //what='M';
     visible = true;
     discovered = true;
-    for (const auto& x: entities_on_tile) {
-        if(!x->discovered) { x->onDiscovered(x->id);}
+    for (const auto &x: entities_on_tile) {
+        if (!x->discovered) { x->onDiscovered(x->id); }
         x->discovered = true;
 
     }
@@ -33,11 +33,9 @@ Tile::Tile() : position(0, 0) {
 }
 
 void Tile::update() {
-    if(type==tile_types::brazier)
-    {
-        sprite = std::make_shared<AnimatedDrawable>(AnimatedDrawable((int)type,4));
-    }
-    else sprite = std::make_shared<AtlasDrawable>(AtlasDrawable((int)type));
+    if (type == tile_types::brazier) {
+        sprite = std::make_shared<AnimatedDrawable>((int) type, 4);
+    } else sprite = std::make_shared<AtlasDrawable>(AtlasDrawable((int) type));
 }
 
 Level *Level::instance = nullptr;
@@ -87,7 +85,10 @@ coordTuple transformOctant(int row, int col, int octant) {
         case 6:
             return {-row, -col};
         case 7:
+        default: //! Should never happen
             return {-col, -row};
+
+
     }
 }
 
@@ -186,19 +187,13 @@ void Level::computeFov(coordTuple origin, const std::function<bool(coordTuple)> 
     }
     mark_visible(origin);
     std::vector<std::thread> t;
-    for (int i = 0; i < 8; i += 2) {
+    for (int i = 0; i < 8; i++) {
         t.emplace_back(computeOctant, origin, std::ref(is_blocking), std::ref(mark_visible), i);
     }
     for (auto &th: t) {
         th.join();
     }
-    t.clear();
-    for (int i = 1; i < 8; i += 2) {
-        t.emplace_back(computeOctant, origin, std::ref(is_blocking), std::ref(mark_visible), i);
-    }
-    for (auto &th: t) {
-        th.join();
-    }
+
 }
 
 
@@ -208,7 +203,7 @@ void Level::reset() {
     discovered_tiles.clear();
     visible_tiles.clear();
     if (tiles != nullptr) {
-        delete [] tiles;
+        delete[] tiles;
         tiles = nullptr;
     }
 

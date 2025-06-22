@@ -21,8 +21,6 @@ struct CombatComponent : public Component {
     int health;
     int evasion;
 
-    int xp_on_death;
-
     std::function<void(std::shared_ptr<CombatComponent>)> onDeath;
 
     CombatComponent(entity_id_type &ide, int hp, std::pair<int, int> dmg, int ac, int ev,
@@ -33,7 +31,7 @@ struct CombatComponent : public Component {
         if (deathfunc.has_value()) onDeath = deathfunc.value();
         else
             onDeath = [this](std::shared_ptr<CombatComponent> cmp) {
-                std::cout << "I'm the combat component for entity  " << id << " and i've died!\n";
+                //std::cout << "I'm the combat component for entity  " << id << " and i've died!\n";
             };
     }
 
@@ -54,17 +52,15 @@ struct CombatComponent : public Component {
     void heal(int &amount) {
         health += amount;
         if (health > max_health) {
-            // We're dead!
             health = max_health;
         }
-        // We're good
     }
 };
 
 class CombatSystem : public Registry::System {
     static CombatSystem *instance;
 
-    CombatSystem(Registry *ptr) : Registry::System(ptr) {}
+    CombatSystem() : Registry::System() {}
 
     CombatSystem(CombatSystem &other) = delete;
 
@@ -79,7 +75,7 @@ public:
 
     void damage(entity_id_type &attacker, entity_id_type &target) {
         std::cout << attacker << " is attempting to attack " << target << "!\n";
-        auto x = *reg->getComponentDataArray<CombatComponent>();
+        auto x = *Registry::getInstance()->getComponentDataArray<CombatComponent>();
         auto attacker_comp = x.ifContainsGet(attacker);
         auto target_comp = x.ifContainsGet(target);
         if (!attacker_comp.has_value() or !target_comp.has_value())
@@ -117,11 +113,11 @@ public:
     }
 
     void removeEntity(entity_id_type &entid) override {
-        reg->getComponentDataArray<CombatComponent>()->ifContainsRemove(entid);
+        Registry::getInstance()->getComponentDataArray<CombatComponent>()->ifContainsRemove(entid);
     }
 
     void clear() override {
-        reg->getComponentDataArray<CombatComponent>()->clear();
+        Registry::getInstance()->getComponentDataArray<CombatComponent>()->clear();
     }
 };
 

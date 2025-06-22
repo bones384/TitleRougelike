@@ -6,18 +6,20 @@
 
 #include <functional>
 #include <memory>
+#include <concepts>
 #include <typeindex>
 #include "sparse.hpp"
 #include "vector.hpp"
 #include "entity.hpp"
 #include "level.hpp"
 
-class Entity;
-
 using entity_id_type = typename std::uint16_t;
 
-class ActorComponent;
-
+/*(i)when type_hash<T> is called it returns the output of std::hash
+for the output of __PRETTY_FUNCTION__, which is unique per type, but always equal for the same type.
+as such, it's made a constexpr, and a call to, say, map[type_hash<int>()] is replaced during
+compilation to map[(some value)].
+ */
 template<typename T>
 constexpr size_t type_hash() {
 
@@ -25,11 +27,19 @@ constexpr size_t type_hash() {
 
 }
 
+template<typename T>
+concept component = std::derived_from<T, Component>;
 
+class System;
+
+template<typename T>
+concept system_concept = std::derived_from<T, System>; //! "system" is reserved internally :(
 class Registry {
 
 
     using ComponentStorage = std::unordered_map<size_t, std::shared_ptr<void>>;
+    //(i) Shared pointer to void: like *(void) can be used as a generic pointer to 'any' data (I think)
+
     std::shared_ptr<ComponentStorage> componentStorage;
     static entity_id_type entity_count;
 
@@ -44,14 +54,12 @@ public:
 
     class System {
 
-    protected:
-        Registry *reg;
     public:
         virtual void update() = 0;
 
         virtual void removeEntity(entity_id_type &id) = 0;
 
-        System(Registry *ptr);
+        System() = default;
 
         static void init() {};
 
@@ -62,7 +70,7 @@ public:
 
     static std::vector<System *> systems;
 
-    template<typename TComponent>
+    template<component TComponent>
     [[nodiscard]] std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> getComponentDataArray();
 
     [[nodiscard]] std::shared_ptr<Entity> AddEntity();
@@ -73,9 +81,10 @@ public:
             x->removeEntity(ide);
         }
         auto ent = entities.ifContainsGet(ide);
-        if(ent.has_value()) {
+        if (ent.has_value()) {
             Level::getInstance()->at(ent.value()->position)->entities_on_tile.ifContainsRemove(ide);
-            Level::getInstance()->at(ent.value()->position)->blocks_walking= false; }
+            Level::getInstance()->at(ent.value()->position)->blocks_walking = false;
+        }
         entities.ifContainsRemove(ide);
     }
 
@@ -89,12 +98,10 @@ public:
     static sparse_vector<std::shared_ptr<Entity>> entities;
 
 
-    template<typename TComponent, typename... ComponentArgs>
-    requires std::derived_from<TComponent, Component>
+    template<component TComponent, typename... ComponentArgs>
     void Add(entity_id_type &entityId, ComponentArgs ...args);
 
-    template<typename TComponent, typename... ComponentArgs>
-    requires std::derived_from<TComponent, Component>
+    template<component TComponent, typename... ComponentArgs>
     Registry *Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args);
 
     static Registry *getInstance();
@@ -106,10 +113,14 @@ public:
         entities.clear();
         entity_count = 0;
     }
+
+    static void clearSystems() {
+        systems.clear();
+    }
 };
 
 
-template<typename TComponent>
+template<component TComponent>
 std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> Registry::getComponentDataArray() {
     size_t typeID = type_hash<TComponent>();
     auto it = componentStorage->find(typeID);
@@ -125,8 +136,7 @@ std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> Registry::getCompone
     return std::static_pointer_cast<sparse_vector<std::shared_ptr<TComponent>>>(it->second);
 }
 
-template<typename TComponent, typename... ComponentArgs>
-requires std::derived_from<TComponent, Component>
+template<component TComponent, typename... ComponentArgs>
 void Registry::Add(entity_id_type &entityId, ComponentArgs ...args) {
 
     std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> a = getComponentDataArray<TComponent>();
@@ -135,8 +145,7 @@ void Registry::Add(entity_id_type &entityId, ComponentArgs ...args) {
 
 }
 
-template<typename TComponent, typename... ComponentArgs>
-requires std::derived_from<TComponent, Component>
+template<component TComponent, typename... ComponentArgs>
 Registry *Registry::Add(const std::shared_ptr<Entity> &entity, ComponentArgs ...args) {
 
     std::shared_ptr<sparse_vector<std::shared_ptr<TComponent>>> a = getComponentDataArray<TComponent>();

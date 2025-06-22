@@ -17,6 +17,7 @@
 #include "rendering.hpp"
 
 class Generator;
+
 class Entity;
 
 struct Tile {
@@ -24,9 +25,9 @@ struct Tile {
     bool blocks_light = false;
     bool blocks_walking = false;
     bool discovered = false;
-    // Will hold drawable for the tile?
+
     char what = '.';
-    std::shared_ptr<AtlasDrawable> sprite;
+    std::shared_ptr<Drawable> sprite;
     tile_types type;
 
     bool generated = false; // is it floor tile
@@ -67,12 +68,13 @@ public:
     std::set<Tile *> discovered_tiles;
     std::set<Tile *> visible_tiles;
     std::mutex fovmutex;
-    coordTuple entrance = {-1,-1};
-    coordTuple exit = {-1,-1};
+    coordTuple entrance = {-1, -1};
+    coordTuple exit = {-1, -1};
 
     static Level *getInstance();
 
     int height, width;
+
     Tile *at(coordTuple pos);
 
     void generate(int rows, int cols, Generator g);

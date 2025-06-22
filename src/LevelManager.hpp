@@ -17,7 +17,9 @@ struct Stage {
     int windingPercent = 20;
     int min_room_count = 3;
 };
+
 Generator getGenFromStage(Stage &s);
+
 class LevelManager {
 private:
     static std::vector<Stage> stages;

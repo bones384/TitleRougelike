@@ -15,7 +15,9 @@ std::shared_ptr<Entity> EnemyFactory::spawn(const std::string &name, const coord
     auto reg = Registry::getInstance();
     auto entity = reg->AddEntity();
 
-    reg->Add<ActorComponent>(entity, bp.energy_per_turn, bp.brain)->Add<CombatComponent>(entity, bp.max_health, bp.damage, bp.defense, bp.evasion, bp.onDeath);
+    reg->Add<ActorComponent>(entity, bp.energy_per_turn, bp.brain)->Add<CombatComponent>(entity, bp.max_health,
+                                                                                         bp.damage, bp.defense,
+                                                                                         bp.evasion, bp.onDeath);
 
     entity->entity_type = bp.type;
     entity->sprite_type = bp.sprite;

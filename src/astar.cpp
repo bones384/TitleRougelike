@@ -5,8 +5,6 @@
 #include <algorithm>
 #include "astar.hpp"
 
-//TODO: Make it single threaded, its not worth the effort
-
 std::vector<coordTuple> getNeighbours(coordTuple &pos) {
     auto level = Level::getInstance();
 
@@ -61,7 +59,7 @@ astar_pathfind(coordTuple src, coordTuple dest, std::function<double(coordTuple 
         return Level::getInstance()->at(where)->blocks_walking;
     };
 
-    if (src == dest ) {
+    if (src == dest) {
         final_path.push_back(dest);
         return final_path;
     }
@@ -113,34 +111,35 @@ astar_pathfind(coordTuple src, coordTuple dest, std::function<double(coordTuple 
         auto nodeindex = node.pos.y * levelwidth + node.pos.x;
         allMap[nodeindex].closed = true;
 
-        std::vector<std::thread> threads;
+        //(i) Multithreading this works, but is actually slower than doing it single-threadead.
+        //std::vector<std::thread> threads;
 
 
         for (auto &n: getNeighbours(node.pos)) {
 
-                auto neighbourindex = n.y * levelwidth + n.x;
-                double gNew, hNew, fNew;
-                if (!isBlocking(n) || n==dest) {
-                    if (n == dest) {
+            auto neighbourindex = n.y * levelwidth + n.x;
+            double gNew, hNew, fNew;
+            if (!isBlocking(n) || n == dest) {
+                if (n == dest) {
+                    allMap[neighbourindex].camefrom = node.pos;
+                    destinationFound = true;
+                } else if (!allMap[neighbourindex].closed) {
+                    gNew = node.gCost.value() + 1.0;
+                    hNew = calculateDistance(n, dest);
+                    fNew = gNew + hNew;
+                    if (!allMap[neighbourindex].fCost.has_value() || allMap[neighbourindex].fCost > fNew) {
+                        allMap[neighbourindex].fCost = fNew;
+                        allMap[neighbourindex].gCost = gNew;
+                        allMap[neighbourindex].hCost = hNew;
                         allMap[neighbourindex].camefrom = node.pos;
-                        destinationFound = true;
-                    } else if (!allMap[neighbourindex].closed) {
-                        gNew = node.gCost.value() + 1.0;
-                        hNew = calculateDistance(n, dest);
-                        fNew = gNew + hNew;
-                        if (!allMap[neighbourindex].fCost.has_value() || allMap[neighbourindex].fCost > fNew) {
-                            allMap[neighbourindex].fCost = fNew;
-                            allMap[neighbourindex].gCost = gNew;
-                            allMap[neighbourindex].hCost = hNew;
-                            allMap[neighbourindex].camefrom = node.pos;
-                            openList_for_threads.emplace_back(allMap[neighbourindex]);
-                        }
+                        openList_for_threads.emplace_back(allMap[neighbourindex]);
                     }
                 }
+            }
         }
 
         if (destinationFound) return makePath();
-        threads.clear();
+        //threads.clear();
     }
 
     return final_path;
@@ -178,10 +177,6 @@ bool Node::operator==(const Node &other) const {
     return pos == other.pos;
 }
 
-//Node::Node(coordTuple tile) : pos(tile), camefrom(-1,-1)
-//{
-//
-//}
 
 Node::Node() : pos(-1, -1), camefrom(-1, -1) {
 
@@ -202,7 +197,6 @@ Node &Node::operator=(const Node &other) {
     }
     return *this;
 }
-
 
 
 std::size_t std::hash<coordTuple>::operator()(const coordTuple &v) const {

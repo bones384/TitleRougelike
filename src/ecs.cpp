@@ -22,10 +22,6 @@ Registry *Registry::getInstance() {
 
 Registry *Registry::instance = nullptr;
 
-Registry::System::System(Registry *ptr) : reg(ptr) {
-
-}
-
 std::vector<Registry::System *> Registry::systems;
 sparse_vector<std::shared_ptr<Entity>> Registry::entities;
 entity_id_type Registry::entity_count = 0;

@@ -17,9 +17,9 @@
 #include "ecs.hpp"
 #include <ranges>
 #include <iostream>
+
 //? If trying to load save but no save present, return a fail?
-struct Save
-{
+struct Save {
     std::array<uint32_t, 625> SEED;
     int HP;
     int MAX_HP;
@@ -31,11 +31,12 @@ struct Save
     int LEVEL;
     int SAVE_STAGE_NO;
     int SCORE;
-    //  Function for Serialization
-    void serialize()
-    {        auto root = std::filesystem::current_path().parent_path();
 
-       std::filesystem::create_directory(root/"sv");
+    //  Function for Serialization
+    void serialize() {
+        auto root = std::filesystem::current_path().parent_path();
+
+        std::filesystem::create_directory(root / "sv");
         auto savepath = (root / "sv" / "sv.sav");
         std::ofstream file(savepath, std::ios::binary);
         if (!file.is_open()) {
@@ -44,17 +45,16 @@ struct Save
                     << std::endl;
             return;
         }
-        file.write(reinterpret_cast<const char*>(this),
+        file.write(reinterpret_cast<const char *>(this),
                    sizeof(*this));
         file.close();
         std::cout << "Object serialized successfully." << std::endl;
     }
 
     //  Function for Deserialization
-    static Save deserialize()
-    {
+    static Save load() {
         auto root = std::filesystem::current_path();
-        auto savepath = root / ".." / "sv" /"sv.sav";
+        auto savepath = root / ".." / "sv" / "sv.sav";
         Save obj;
         std::ifstream file(savepath, std::ios::binary);
         if (!file.is_open()) {
@@ -63,7 +63,7 @@ struct Save
                     << std::endl;
             return obj;
         }
-        file.read(reinterpret_cast<char*>(&obj),
+        file.read(reinterpret_cast<char *>(&obj),
                   sizeof(obj));
         file.close();
         std::cout << "Object deserialized successfully." << std::endl;

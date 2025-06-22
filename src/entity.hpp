@@ -19,7 +19,10 @@ enum class entity_sprites : int {
     none = 0,
     player = TEXTURE_PLAYER,
     tax_evasion = TEXTURE_TAX,
-    carrot_druid = TEXTURE_CARROT
+    carrot_druid = TEXTURE_CARROT,
+    boxtopus = TEXTURE_BOX,
+    samurai = TEXTURE_FISH,
+    job_application = TEXTURE_JOB
 };
 
 struct Entity {
@@ -46,9 +49,8 @@ struct Entity {
 
     Entity(entity_id_type id) : id(id) {};
 
-    void updateSprite()
-    {
-        sprite = std::make_shared<AtlasDrawable>(AtlasDrawable((int)sprite_type));
+    void updateSprite() {
+        sprite = std::make_shared<AtlasDrawable>(AtlasDrawable((int) sprite_type));
     }
 
 };

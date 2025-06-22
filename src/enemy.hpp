@@ -22,9 +22,10 @@ struct EnemyBlueprint {
     entity_sprites sprite = entity_sprites::none;
     int energy_per_turn = 0;
     int evasion = 0;
-    std::function<void(std::shared_ptr<CombatComponent>)> onDeath = [] (std::shared_ptr<CombatComponent> ptr) {return;};
+    std::function<void(std::shared_ptr<CombatComponent>)> onDeath = [](
+            std::shared_ptr<CombatComponent> ptr) { return; };
     std::function<void(std::shared_ptr<ActorComponent>)> brain = basicEnemyBrain;
-    std::function<void(entity_id_type)> onDiscovered = [] (entity_id_type id) {return;};
+    std::function<void(entity_id_type)> onDiscovered = [](entity_id_type id) { return; };
 };
 
 

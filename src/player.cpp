@@ -9,8 +9,6 @@ std::shared_ptr<ActorComponent> Player::player_actor;
 std::shared_ptr<CombatComponent> Player::player_combat;
 
 
-
-
 void Player::init() {
     if (instance == nullptr) {
         auto reg = Registry::getInstance();
@@ -31,7 +29,7 @@ void Player::init() {
         });
         player_combat = reg->getComponentDataArray<CombatComponent>()->get(player_id);
         alive = true;
-        xp=0;
+        xp = 0;
         //id->active?
     }
 }
@@ -56,21 +54,20 @@ Player *Player::getInstance() {
 }
 
 void Player::grantXP(int amt) {
-    xp+=amt;
-    while(xp>level*10)
-    {
+    xp += amt;
+    while (xp > level * 10) {
         levelUp();
     }
 }
 
 void Player::levelUp() {
-    xp-=level*10;
+    xp -= level * 10;
     auto cmb = Registry::getInstance()->getComponentDataArray<CombatComponent>()->get(player_id);
-    cmb->max_health+=5;
-    cmb->health=cmb->max_health;
-    cmb->min_dmg+=level/2;
-    cmb->max_dmg+=level;
-    cmb->evasion+=1;
+    cmb->max_health += 5;
+    cmb->health = cmb->max_health;
+    cmb->min_dmg += level / 2;
+    cmb->max_dmg += level;
+    cmb->evasion += 1;
 
 }
 
@@ -99,7 +96,7 @@ void Player::processMove(coordTuple direction) {
             // We're leaving! Reset ECS and Level to only contain the bare minimum,
             // generate new level, move player
             //TODO: Move to a custom "Next level" function, part of a level handler with different level types?
-          LevelManager::getInstance()->stage_complete=true;
+            LevelManager::getInstance()->stage_complete = true;
         }
         isPlayerTurn = false;
         return;
