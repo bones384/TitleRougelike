@@ -46,7 +46,7 @@ void LevelManager::next_stage() {
             .SAVE_STAGE_NO = stage,
             .SCORE = player->score
     };
-    save.serialize();
+    save.save();
     Save d = Save::load();
     Player::getInstance()->score += 1000;
 

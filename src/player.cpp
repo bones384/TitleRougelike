@@ -22,7 +22,7 @@ void Player::init() {
         player_actor = reg->getComponentDataArray<ActorComponent>()->get(player_id);
         ActorSystem::getInstance()->wakeEntity(Player::player_id);
         reg->Add<CombatComponent>(player_id, 20, std::make_pair(3, 5), 2, 20, [](std::shared_ptr<CombatComponent> cm) {
-            std::cout << "I'm the player and i've died...\n";
+            std::cout << "You don't feel so good...\n";
             alive = false;
             // cm->alive=true;
 
@@ -91,11 +91,9 @@ void Player::processMove(coordTuple direction) {
     if (!target_tile->blocks_walking) {
         player_entity->moveToTile(target_pos);
         player_pos = target_pos;
-        // Is it the exit? Update to ask for confirmation of descent
+        // Is it the exit?
+        //? Update to ask for confirmation of descent?
         if (target_tile->type == tile_types::stair_down) {
-            // We're leaving! Reset ECS and Level to only contain the bare minimum,
-            // generate new level, move player
-            //TODO: Move to a custom "Next level" function, part of a level handler with different level types?
             LevelManager::getInstance()->stage_complete = true;
         }
         isPlayerTurn = false;

@@ -12,10 +12,11 @@
 #include <optional>
 #include <algorithm>
 #include <ranges>
+#include <concepts>
 
 constexpr unsigned SPARSE_SET_MAX_ENT = std::numeric_limits<uint16_t>::max() - 1;
 
-template<typename T>
+template<typename T> requires std::movable<T>
 class sparse_vector {
     using sparse_type = typename std::uint16_t;
     using dense_type = std::pair<T, sparse_type>;
@@ -29,8 +30,8 @@ public:
         using iterator_category = std::random_access_iterator_tag;
         using difference_type = std::ptrdiff_t;
         using value_type = T;
-        using pointer = value_type *;  // or also T*
-        using reference = value_type &;  // or also T&
+        using pointer = value_type *;
+        using reference = value_type &;
 
         using internal_iter = typename std::vector<dense_type>::iterator;
         internal_iter it;
@@ -88,8 +89,6 @@ public:
 
         auto operator<=>(const iterator &other) const = default;
 
-
-        // ... implement rest
     };
 
     sparse_type currentSize;;
@@ -113,7 +112,7 @@ public:
         currentSize++;
     }
 
-    bool contains(sparse_type id) {
+    [[nodiscard]] bool contains(sparse_type id) const {
         if (id > max_id) return false;
         return (sparse[id] != 0);
     }
@@ -167,7 +166,7 @@ public:
         }
     }
 
-    bool empty() {
+    [[nodiscard]] bool empty() const {
         return (currentSize == 0);
     }
 
@@ -187,24 +186,13 @@ public:
     }
 
     void swap(sparse_type one, sparse_type other) {
-        auto one_pos = sparse[one] - 1;
-        auto other_pos = sparse[other] - 1;
+        if (one != other) {
+            auto one_pos = sparse[one] - 1;
+            auto other_pos = sparse[other] - 1;
 
-        std::swap(sparse[one], sparse[other]);
-        std::swap(dense[one_pos], dense[other_pos]);
-    }
-
-    void sortFirst(std::function<bool(T, T)> pred) {
-
-        for (int i = 1; i < currentSize; i++) {
-            if (pred(dense[i - 1].first, dense[i].first)) {
-                swap(dense[i - 1].second, dense[i].second);
-            } else break;
+            std::swap(sparse[one], sparse[other]);
+            std::swap(dense[one_pos], dense[other_pos]);
         }
-    }
-
-    void sortIntoPlace(sparse_type &id, std::function<bool(const T &, const T &)> pred) {
-
     }
 
     void insertSorted(const sparse_type &where, T &&what, std::function<bool(const T &, const T &)> pred) {
@@ -219,21 +207,7 @@ public:
         return get(i);
     }
 
-    /*  void sort(std::function<bool(const T&, const T&)> pred) {
-          int lim = currentSize;
-          bool done = false;
 
-          while (!done) {
-              done = true;
-              for (int i = 1; i < lim; i++) {
-                  if (pred(dense[i - 1].first, dense[i].first)) {
-                      swap(dense[i - 1].second, dense[i].second);
-                      done = false;
-                  }
-              }
-              lim -= 1;
-          }
-      }*/
     template<typename... Args>
     void emplace_back(const sparse_type &where, Args &&... args) {
         if (where > max_id) {
@@ -255,10 +229,9 @@ public:
 
     void sort(std::function<bool(const T &, const T &)> pred) {
 
-        //std::ranges::sort(begin(), end(), pred);
-        std::sort(dense.begin(), dense.end(), [&](const auto &a, const auto &b) {
-            return pred(a.first, b.first);
-        });
+        std::ranges::sort(dense, [&](const auto &a, const auto &b) {
+            return pred(a, b);
+        }, [](dense_type &s) { return s.first; });
         // Update sparse
         for (sparse_type i = 0; i < currentSize; ++i) {
             sparse[dense[i].second] = i + 1;

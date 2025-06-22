@@ -25,7 +25,7 @@ void updatesprites() {
             auto tile = level->at({x, y});
 
             tile->update();
-            tile->sprite->sprite->setPosition(grid->getPos(x, y));
+            tile->sprite->sprite.setPosition(grid->getPos(x, y));
         }
     }
     for (auto &ent: Registry::getInstance()->entities) {
@@ -148,8 +148,8 @@ void game_loop(sf::RenderWindow &window) {
                     (tile->sprite)->draw(render_texture);
                 }
                 if (tile->visible) {
-                    for (auto z: tile->entities_on_tile) {
-                        z->sprite->sprite->setPosition(grid->getPos(tile->position));
+                    for (const auto& z: tile->entities_on_tile) {
+                        z->sprite->sprite.setPosition(grid->getPos(tile->position));
                         z->sprite->draw(render_texture);
                     }
                 }
@@ -560,11 +560,11 @@ void menuLoop(sf::RenderWindow &window) {
         gui.draw();
 
         //Draw fire on the left, move to the right, draw again
-        menuSconce.sprite->setOrigin({8, 0});
-        menuSconce.sprite->setPosition({80, 80});
-        menuSconce.sprite->setScale({2, 2});
+        menuSconce.sprite.setOrigin({8, 0});
+        menuSconce.sprite.setPosition({80, 80});
+        menuSconce.sprite.setScale({2, 2});
         menuSconce.draw(uitexture);
-        menuSconce.sprite->setPosition({420, 80});
+        menuSconce.sprite.setPosition({420, 80});
         menuSconce.draw(uitexture);
 
         //Render to texture buffer

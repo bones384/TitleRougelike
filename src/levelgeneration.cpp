@@ -282,7 +282,7 @@ void Generator::connectRegions() {
             //openRegions.erase(x);
         }
         // erase duplicate connectors
-        auto sd = std::remove_if(connectors.begin(), connectors.end(), [&](coordTuple pos) {
+        auto sd = std::ranges::remove_if(connectors, [&](coordTuple pos) {
 
             if (euclideanDistance(connector, pos) <= 1) {
                 return true;
@@ -306,7 +306,7 @@ void Generator::connectRegions() {
             }
             return false;
         });
-        connectors.erase(sd, connectors.end());
+        connectors.erase(sd.begin(), connectors.end());
         connectors.shrink_to_fit();
         // check if done
         std::set<int> visited;
@@ -315,28 +315,14 @@ void Generator::connectRegions() {
 
         if (visited.size() == current_region - 1) break;
 
-        /*erase_if(connectors,[&] (coordTuple pos) {
-
-                     if (euclideanDistance(connector, pos) <= 2) return true;
-                     auto formerregions = connectorRegions[pos];
-                     std::set<int> newRegions;
-                     for(auto &r : formerregions)
-                     {
-                         newRegions.insert(merged[r]);
-                     }
-                     if(newRegions.size()>1) return false;
-                     if(percentileRoll(extraConnectorChance)) addJunction(pos);
-                     return true;
-        });*/
-
     }
-    //a
 }
 
-void decorate(Room &room) {
+void decorate(Room &room, int seed) {
+    std::mt19937 gen(seed);
 
     auto level = Level::getInstance();
-    if (flipCoin()) //Will this be a lit room?
+    if (flipCoin(gen)) //Will this be a lit room?
     {
         auto makebrazier = [&level](coordTuple pos) {
             auto tpos = level->at(pos);
@@ -345,7 +331,7 @@ void decorate(Room &room) {
         };
 
         //Light offset
-        int offset = flipCoin();
+        int offset = flipCoin(gen);
         // "top" and bottom
         coordTuple roomOrigin = {room.posx, room.posy};
         for (int dx = 0; dx < room.width / 2; dx++) {
@@ -375,13 +361,13 @@ void decorate(Room &room) {
                 }
             }
             if (!coversdoorl) {
-                if (flipCoin()) {
+                if (flipCoin(gen)) {
                     makebrazier(currentTilel);
                     makebrazier(currentTilemirrorl);
                 }
             }
             if (!coversdoorr) {
-                if (flipCoin()) {
+                if (flipCoin(gen)) {
                     makebrazier(currentTiler);
                     makebrazier(currentTilemirrorr);
                 }
@@ -416,13 +402,13 @@ void decorate(Room &room) {
                 }
             }
             if (!coversdoorl) {
-                if (flipCoin()) {
+                if (flipCoin(gen)) {
                     makebrazier(currentTilel);
                     makebrazier(currentTilemirrorl);
                 }
             }
             if (!coversdoorr) {
-                if (flipCoin()) {
+                if (flipCoin(gen)) {
                     makebrazier(currentTiler);
                     makebrazier(currentTilemirrorr);
                 }
@@ -477,8 +463,8 @@ std::vector<Room> Generator::generate() {
         }
     connectRegions();
     removeDeadEnds();
+
     // Find best room for entrance
-    //std::ranges::sort();
     std::ranges::sort(rooms, std::ranges::greater{},
                       [](auto const &r) { return r.height * r.width; });
     auto entroom = rooms.begin();
@@ -543,15 +529,19 @@ std::vector<Room> Generator::generate() {
 
     makeExit(*extroom);
 
-    //threads.clear();
+threads.clear();
+std::uniform_int_distribution dist(1,1000);
     for (auto &room: rooms) {
-        // threads.emplace_back(decorate, std::ref(room));
-        decorate(room);
+        //(i) To może być wielowątkowe tylko jeśli każdy z pokoi tworzy na podstawie
+        //(i) sekwencyjnych losów z RNG::generator własny generator losowy, inaczej będziemy mieli
+        //(i) niedeterministyczne generowanie poziomów, (Nie wiem, czemu akurat ten komentarz napisałem po polsku?)
+         threads.emplace_back(decorate, std::ref(room),dist(RNG::getInstance()->generator));
     }
-    // for (auto &t: threads) {
-    //    t.join();
-    // }
 
+for(auto&t : threads)
+{
+    if(t.joinable()) t.join();
+}
     // If no room is exit/entrance, something broke.
     bool ent, ex;
     ent = false;

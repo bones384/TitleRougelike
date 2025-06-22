@@ -27,7 +27,7 @@ struct Tile {
     bool discovered = false;
 
     char what = '.';
-    std::shared_ptr<Drawable> sprite;
+    std::shared_ptr<AtlasDrawable> sprite;
     tile_types type;
 
     bool generated = false; // is it floor tile
@@ -60,11 +60,12 @@ class Level {
     Level() {};
 
     Level(Level &other) = delete;
+    static Level *instance;
+
 
 public:
 
     std::vector<Room> rooms;
-    static Level *instance;
     std::set<Tile *> discovered_tiles;
     std::set<Tile *> visible_tiles;
     std::mutex fovmutex;

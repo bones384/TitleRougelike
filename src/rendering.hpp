@@ -59,15 +59,12 @@ public:
 
 class Drawable {
 public:
-    std::optional<sf::Sprite> sprite;
 
     virtual void draw(sf::RenderTarget &rt) = 0;
 
     virtual void draw(sf::RenderTarget &rt, sf::Shader &sh) = 0;
 
-    Drawable(sf::IntRect rec) {
-        sprite = sf::Sprite(*RenderVars::texture_atlas, rec);
-    }
+    Drawable() = default;
 };
 
 
@@ -75,15 +72,18 @@ class AtlasDrawable : public Drawable {
     friend class RenderVars;
 
 public:
+    sf::Sprite sprite;
 
-    AtlasDrawable(int tex_id) : Drawable(RenderVars::getTexture(tex_id)) {}
+    AtlasDrawable(int tex_id) : sprite(*RenderVars::texture_atlas,RenderVars::getTexture(tex_id)),Drawable() {
+
+    }
 
     virtual void draw(sf::RenderTarget &rt) override {
-        rt.draw(sprite.value());
+        rt.draw(sprite);
     }
 
     virtual void draw(sf::RenderTarget &rt, sf::Shader &sh) override {
-        rt.draw(sprite.value(), &sh);
+        rt.draw(sprite, &sh);
     }
 };
 
@@ -114,8 +114,8 @@ public:
         }
         if (frame >= texcount)
             frame = 0;
-        sprite->setTextureRect(RenderVars::getTexture(texid_start + frame));
-        rt.draw(sprite.value());
+        sprite.setTextureRect(RenderVars::getTexture(texid_start + frame));
+        rt.draw(sprite);
 
     }
 
@@ -130,11 +130,12 @@ public:
         }
         if (frame >= texcount)
             frame = 0;
-        sprite->setTextureRect(RenderVars::getTexture(texid_start + frame));
-        rt.draw(sprite.value(), &sh);
+        sprite.setTextureRect(RenderVars::getTexture(texid_start + frame));
+        rt.draw(sprite, &sh);
     }
 };
 
+//(i) Not strictly needed, could be all static functions, but this is a little more convenient for now.
 class Grid {
     //int dx, dy; // 1024, 1024
     int tile_size;
@@ -166,9 +167,12 @@ public:
     static Grid *getInstance();
 };
 
+//(i) Not needed in the current drawing implementation, but still could be useful if we want to
+//(i) have exact control of rendering order.
 class Layer : Drawable {
     //Drawables belong on layers, layers help order rendering.
     //Odering within a layer is: Right then down
+    //* Shared pointer would be better!
     std::vector<Drawable *> layerDrawables;
 
 public:

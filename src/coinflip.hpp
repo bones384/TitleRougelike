@@ -66,7 +66,7 @@ T randomBetweenInclusive(T bound1, T bound2 = 0) {
  * @return 1 lub 0, z równym prawdopodobieństwem
  */
 bool flipCoin();
-
+bool flipCoin(std::mt19937 &other);
 /**
  * @brief Funkcja symulująca próbę o podanym prawdopodobieństwie sukcesu
  * @param chance szansa na sukces

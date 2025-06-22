@@ -25,7 +25,9 @@ bool flipCoin() {
     auto r1 = RNG::getInstance();
     return RNG::uniformDistribution(r1->generator);
 }
-
+bool flipCoin(std::mt19937 &other) {
+    return RNG::uniformDistribution(other);
+}
 bool percentileRoll(int chance) {
     auto r1 = RNG::getInstance();
     if (chance >= RNG::percentile(r1->generator)) return true;

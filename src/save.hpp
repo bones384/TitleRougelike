@@ -33,7 +33,7 @@ struct Save {
     int SCORE;
 
     //  Function for Serialization
-    void serialize() {
+    void save() {
         auto root = std::filesystem::current_path().parent_path();
 
         std::filesystem::create_directory(root / "sv");
@@ -48,7 +48,7 @@ struct Save {
         file.write(reinterpret_cast<const char *>(this),
                    sizeof(*this));
         file.close();
-        std::cout << "Object serialized successfully." << std::endl;
+        std::cout << "Saved successfully." << std::endl;
     }
 
     //  Function for Deserialization
@@ -66,7 +66,7 @@ struct Save {
         file.read(reinterpret_cast<char *>(&obj),
                   sizeof(obj));
         file.close();
-        std::cout << "Object deserialized successfully." << std::endl;
+        std::cout << "Save loaded successfully." << std::endl;
         return obj;
     }
 };
